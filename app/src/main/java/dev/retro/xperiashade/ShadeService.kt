@@ -1,0 +1,211 @@
+package dev.retro.xperiashade
+
+import android.app.*
+import android.content.*
+import android.content.res.Configuration
+import android.database.ContentObserver
+import android.graphics.PixelFormat
+import android.net.*
+import android.os.*
+import android.provider.Settings
+import android.view.*
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+
+class ShadeService : Service() {
+    companion object {
+        const val NOTIFICATION_ID=7101
+        const val STOP="dev.retro.xperiashade.STOP"
+        const val REBUILD="dev.retro.xperiashade.REBUILD"
+        private var reference=java.lang.ref.WeakReference<ShadeService>(null)
+        var instance: ShadeService?
+            get()=reference.get()
+            private set(value) { reference=java.lang.ref.WeakReference(value) }
+    }
+    private lateinit var wm: WindowManager
+    private var strip: StatusStrip?=null
+    private var panel: PanelView?=null
+    private var panelHost: FrameLayout?=null
+    private val handler=Handler(Looper.getMainLooper())
+    private var screenOn=true
+    private var previewVisible=false
+    private lateinit var cellularMonitor: CellularMonitor
+    var coveringSystemBar=false
+        private set
+    private fun canOverlay()=Settings.canDrawOverlays(this) || (Prefs(this).overSystem && PanelAccessibilityService.instance!=null)
+    private val event: () -> Unit = { if(screenOn) strip?.refresh() }
+    private val receiver=object: BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            when(i.action) {
+                Intent.ACTION_SCREEN_OFF -> { screenOn=false; closePanel(false); strip?.visibility=View.GONE }
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    screenOn=true; strip?.visibility=if(locked() || previewVisible) View.GONE else View.VISIBLE; strip?.refresh()
+                }
+                else -> { if(screenOn) { strip?.refresh(); Events.changed() } }
+            }
+        }
+    }
+    private val settingsObserver=object: ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) { if(screenOn) Events.changed() }
+    }
+    private val network=object: ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(n: Network, caps: NetworkCapabilities) { Events.changed() }
+        override fun onLost(n: Network) { Events.changed() }
+    }
+    private fun locked()=getSystemService(KeyguardManager::class.java).isKeyguardLocked
+    override fun onCreate() {
+        super.onCreate(); instance=this; wm=getSystemService(WindowManager::class.java)
+        val nm=getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("overlay","Barra Xperia activa",NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        val open=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE)
+        val stop=PendingIntent.getService(this,1,Intent(this,ShadeService::class.java).setAction(STOP),PendingIntent.FLAG_IMMUTABLE)
+        val notification=Notification.Builder(this,"overlay").setSmallIcon(R.drawable.ic_shade)
+            .setContentTitle("Xperia Shade activo").setContentText("Desliza desde la barra Xperia para abrir el panel")
+            .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
+            .addAction(Notification.Action.Builder(null,"Desactivar",stop).build()).build()
+        if(Build.VERSION.SDK_INT>=34) startForeground(NOTIFICATION_ID,notification,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        else startForeground(NOTIFICATION_ID,notification)
+        registerReceiver(receiver,IntentFilter().apply {
+            addAction(Intent.ACTION_TIME_TICK); addAction(Intent.ACTION_TIME_CHANGED); addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            addAction(Intent.ACTION_BATTERY_CHANGED); addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_USER_PRESENT)
+            addAction(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION); addAction(android.net.wifi.WifiManager.WIFI_STATE_CHANGED_ACTION)
+            addAction(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED); addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
+            addAction(android.location.LocationManager.MODE_CHANGED_ACTION)
+        })
+        for(key in listOf(Settings.System.ACCELEROMETER_ROTATION,Settings.System.SCREEN_BRIGHTNESS_MODE))
+            contentResolver.registerContentObserver(Settings.System.getUriFor(key),false,settingsObserver)
+        getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
+        cellularMonitor=CellularMonitor(this); cellularMonitor.start()
+        Events.add(event)
+    }
+    override fun onStartCommand(intent: Intent?, flags: Int, id: Int): Int {
+        if(intent?.action==STOP) { Prefs(this).enabled=false; stopSelf(); return START_NOT_STICKY }
+        if(!Prefs(this).enabled || !canOverlay()) { stopSelf(); return START_NOT_STICKY }
+        if(intent?.action==REBUILD || strip==null) rebuild()
+        // Restart only if Android chooses to recreate this already user-started service.
+        return START_STICKY
+    }
+    private fun parameters(height: Int, focus: Boolean): WindowManager.LayoutParams {
+        return WindowManager.LayoutParams(-1,height,if(coveringSystemBar) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            if(focus) WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT).apply {
+            gravity=Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            setFitInsetsTypes(if(coveringSystemBar) WindowInsets.Type.navigationBars() else WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout())
+            layoutInDisplayCutoutMode=if(coveringSystemBar) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER
+            softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        }
+    }
+    fun rebuild() {
+        closePanel(false)
+        strip?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; strip=null
+        if(!canOverlay()) { stopSelf(); return }
+        val prefs=Prefs(this)
+        val accessibility=PanelAccessibilityService.instance
+        coveringSystemBar=prefs.overSystem && accessibility!=null
+        wm=if(coveringSystemBar) accessibility!!.getSystemService(WindowManager::class.java) else getSystemService(WindowManager::class.java)
+        val bar=StatusStrip(this)
+        strip=bar
+        val nativeHeight=wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+        val height=if(!prefs.showBar) Style.dp(this,8) else if(coveringSystemBar) nativeHeight.coerceAtLeast(Style.dp(this,24)) else Style.dp(this,28)
+        val lp=parameters(height,false)
+        if(!prefs.showBar) bar.alpha=.25f
+        var downX=0f; var downY=0f; var opened=false; var eligible=false
+        val threshold=Style.dp(this,18)
+        fun swipe(e: MotionEvent) {
+            val dx=kotlin.math.abs(e.rawX-downX)
+            val dy=e.rawY-downY
+            if(dx>threshold && dx>kotlin.math.abs(dy)) eligible=false
+            if(eligible && !opened && dy>threshold && dy>dx) { opened=true; openPanel() }
+        }
+        bar.setOnTouchListener { _, e ->
+            when(e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { downX=e.rawX; downY=e.rawY; opened=false; eligible=true; true }
+                MotionEvent.ACTION_MOVE -> { swipe(e); true }
+                MotionEvent.ACTION_UP -> { swipe(e); eligible=false; true }
+                MotionEvent.ACTION_CANCEL -> { eligible=false; true }
+                else -> true
+            }
+        }
+        bar.isClickable=false; bar.isFocusable=true
+        try { wm.addView(bar,lp); bar.refresh(); bar.visibility=if(locked() || !screenOn || previewVisible) View.GONE else View.VISIBLE }
+        catch (_: RuntimeException) { Style.toast(this,"No se pudo mostrar la barra. Revisa el permiso de superposición."); stopSelf() }
+    }
+    fun setPreviewVisible(visible: Boolean) {
+        previewVisible=visible
+        strip?.visibility=if(visible || locked() || !screenOn) View.GONE else View.VISIBLE
+    }
+    fun openPanel() {
+        if(panel!=null || locked() || !canOverlay()) return
+        val view=PanelView(this,{ closePanel() }); panel=view
+        // The system can also recognise a protected edge gesture. Close only its shade,
+        // with bounded retries while this user-initiated Xperia panel remains open.
+        if(coveringSystemBar) for(delay in longArrayOf(0,100,300,650)) handler.postDelayed({
+            if(panel===view) PanelAccessibilityService.instance?.performGlobalAction(
+                android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+        },delay)
+        val lp=parameters(-1,true)
+        val prefs=Prefs(this)
+        val max=if(prefs.width>0) prefs.width else 540
+        val metrics=wm.currentWindowMetrics
+        val area=PanelGeometry.area(metrics.bounds.width(),metrics.bounds.height(),metrics.windowInsets,
+            coveringSystemBar,resources.displayMetrics.density)
+        // Explicit window bounds keep the entire overlay (not only its content) out of system navigation.
+        lp.setFitInsetsTypes(0)
+        lp.gravity=Gravity.TOP or Gravity.LEFT
+        lp.x=area.left; lp.y=area.top; lp.width=area.width(); lp.height=area.height()
+        val width=area.width().coerceAtMost(Style.dp(this,max))
+        // These are physical screen sides chosen explicitly by the user, independent of text direction.
+        @Suppress("RtlHardcoded")
+        val side=when(prefs.side) { 1 -> Gravity.LEFT; 2 -> Gravity.RIGHT; else -> Gravity.CENTER_HORIZONTAL }
+        val host=FrameLayout(this).apply { setOnClickListener { closePanel() } }
+        host.addView(view,FrameLayout.LayoutParams(width,-1,Gravity.TOP or side))
+        val fullHeight=lp.height
+        host.setOnApplyWindowInsetsListener { v, insets ->
+            val cutout=insets.displayCutout
+            // Side/bottom safety is already applied to the window; avoid counting those insets twice.
+            v.setPadding(0,if(coveringSystemBar) cutout?.safeInsetTop ?: 0 else 0,0,0)
+            val ime=insets.getInsets(WindowInsets.Type.ime()).bottom
+            val visible=insets.isVisible(WindowInsets.Type.ime())
+            val next=if(!visible) fullHeight else if(ime>0) (v.height-ime).coerceIn(1,fullHeight) else lp.height
+            if(next!=lp.height) v.post {
+                if(panelHost===host && host.isAttachedToWindow) { lp.height=next; wm.updateViewLayout(host,lp) }
+            }
+            insets
+        }
+        host.addOnLayoutChangeListener { _, _, _, _, bottom, _, oldTop, _, oldBottom ->
+            if(bottom!=oldBottom-oldTop) {
+                val editor=view.findFocus()
+                val reply=editor?.parent as? InlineReplyView
+                if(reply!=null) reply.post { if(reply.isAttachedToWindow) reply.requestRectangleOnScreen(android.graphics.Rect(0,0,reply.width,reply.height),false) }
+            }
+        }
+        panelHost=host
+        try {
+            wm.addView(host,lp); view.requestFocus()
+            view.post { if(view.isAttachedToWindow) { view.translationY=-view.height.toFloat(); view.animate().translationY(0f).setDuration(230).setInterpolator(DecelerateInterpolator()).start() } }
+        } catch (_: RuntimeException) { panel=null; panelHost=null; Style.toast(this,"No se pudo abrir la superposición") }
+    }
+    fun closePanel(animate: Boolean=true) {
+        val current=panel ?: return
+        val host=panelHost ?: return
+        panel=null; panelHost=null
+        current.animate().cancel()
+        getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(current.windowToken,0)
+        val remove={ if(host.isAttachedToWindow) wm.removeViewImmediate(host) }
+        if(animate && current.isAttachedToWindow) current.animate().translationY(-current.height.toFloat()).setDuration(190).withEndAction { remove() }.start()
+        else remove()
+    }
+    override fun onConfigurationChanged(config: Configuration) {
+        super.onConfigurationChanged(config); rebuild()
+    }
+    override fun onBind(intent: Intent?): IBinder?=null
+    override fun onDestroy() {
+        if(::cellularMonitor.isInitialized) cellularMonitor.stop()
+        handler.removeCallbacksAndMessages(null); closePanel(false)
+        strip?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; strip=null
+        Events.remove(event); contentResolver.unregisterContentObserver(settingsObserver)
+        unregisterReceiver(receiver)
+        getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
+        instance=null; Events.changed(); super.onDestroy()
+    }
+}

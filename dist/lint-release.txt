@@ -1,0 +1,104 @@
+/home/manri/github/panel-notificaciones-xperia/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.3.1 is available: 9.9.3 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/PanelView.kt:43: Warning: Use @RequiresApi(33) instead of @TargetApi` to propagate the requirement to users of BackRegistration [UseRequiresApi]
+    @android.annotation.TargetApi(33)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseRequiresApi":
+   The @TargetApi annotation only suppresses API warnings locally.
+   @RequiresApi on the other hand will propagate the requirement out to any
+   callers of this API, making sure that they either perform API level checks
+   (using for example SDK_INT), or defining @RequiresApi annotations
+   themselves.
+
+   (The @TargetApi annotation predates @RequiresApi, and was introduced as an
+   early way to suppress lint API warnings for a particular API level.
+   Accidentally using @TargetApi can lead to crashes since there is no check
+   that other calls to this method actually check that the call is safe.)
+
+/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/InlineReplyView.kt:27: Warning: Custom view InlineReplyView is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+class InlineReplyView(c: Context, private val action: Notification.Action) : LinearLayout(c) {
+      ~~~~~~~~~~~~~~~
+/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/SwipeNotificationLayout.kt:13: Warning: Custom view SwipeNotificationLayout is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
+      ~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ViewConstructor":
+   Some layout tools (such as the Android layout editor) need to find a
+   constructor with one of the following signatures:
+   * View(Context context)
+   * View(Context context, AttributeSet attrs)
+   * View(Context context, AttributeSet attrs, int defStyle)
+
+   If your custom view needs to perform initialization which does not apply
+   when used in a layout editor, you can surround the given code with a check
+   to see if View#isInEditMode() is false, since that method will return false
+   at runtime but true within a user interface editor.
+
+/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/PanelView.kt:183: Warning: Custom view PanelView overrides onTouchEvent but not performClick [ClickableViewAccessibility]
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+                 ~~~~~~~~~~~~
+/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/ShadeService.kt:120: Warning: onTouch lambda should call View#performClick when a click is detected [ClickableViewAccessibility]
+        bar.setOnTouchListener { _, e ->
+                               ^
+/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/SwipeNotificationLayout.kt:51: Warning: Custom view SwipeNotificationLayout overrides onTouchEvent but not performClick [ClickableViewAccessibility]
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+                 ~~~~~~~~~~~~
+
+   Explanation for issues of type "ClickableViewAccessibility":
+   If a View that overrides onTouchEvent or uses an OnTouchListener does not
+   also implement performClick and call it when clicks are detected, the View
+   may not handle accessibility actions properly. Logic handling the click
+   actions should ideally be placed in View#performClick as some accessibility
+   services invoke performClick when a click action should occur.
+
+/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:38: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                text="${theme.label}\n${theme.description}"; textSize=17f; setTextColor(Color.WHITE)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/ShadeService.kt:154: Warning: Use "Gravity.START" instead of "Gravity.LEFT" to ensure correct behavior in right-to-left locales [RtlHardcoded]
+        lp.gravity=Gravity.TOP or Gravity.LEFT
+                                          ~~~~
+
+   Explanation for issues of type "RtlHardcoded":
+   Using Gravity#LEFT and Gravity#RIGHT can lead to problems when a layout is
+   rendered in locales where text flows from right to left. Use Gravity#START
+   and Gravity#END instead. Similarly, in XML gravity and layout_gravity
+   attributes, use start rather than left.
+
+   For XML attributes such as paddingLeft and layout_marginLeft, use
+   paddingStart and layout_marginStart. NOTE: If your minSdkVersion is less
+   than 17, you should add both the older left/right attributes as well as the
+   new start/end attributes. On older platforms, where RTL is not supported
+   and the start/end attributes are unknown and therefore ignored, you need
+   the older left/right attributes. There is a separate lint check which
+   catches that type of error.
+
+   (Note: For Gravity#LEFT and Gravity#START, you can use these constants even
+   when targeting older platforms, because the start bitmask is a superset of
+   the left bitmask. Therefore, you can use gravity="start" rather than
+   gravity="left|start".)
+
+0 errors, 9 warnings

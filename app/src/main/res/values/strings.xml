@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Xperia Shade</string>
+    <string name="accessibility_description">Permite mostrar la barra Xperia y su cortina sobre la barra original mediante una superposición de accesibilidad, abrir el panel desde el atajo asignado por Android y cerrar la cortina original cuando abres la de Xperia. No lee la pantalla, no pulsa controles y no cambia permisos. Sin este servicio se puede usar una franja debajo de la barra original.</string>
+</resources>

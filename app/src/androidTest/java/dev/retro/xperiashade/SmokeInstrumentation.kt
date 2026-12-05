@@ -1,0 +1,296 @@
+package dev.retro.xperiashade
+
+import android.app.*
+import android.content.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.os.Bundle
+import android.service.notification.StatusBarNotification
+import android.view.View
+import android.view.MotionEvent
+import android.view.WindowInsets
+import android.graphics.Insets
+import android.media.MediaMetadata
+import android.media.Rating
+import android.media.session.MediaSession
+import android.media.session.MediaController
+import android.media.session.PlaybackState
+import java.io.File
+
+/** Dependency-free device tests. Run with tools/device-test.sh. */
+class SmokeInstrumentation : Instrumentation() {
+    override fun onCreate(arguments: Bundle?) { super.onCreate(arguments); start() }
+    private fun onMain(block: () -> Unit) {
+        var failure: Throwable?=null
+        runOnMainSync { try { block() } catch(t: Throwable) { failure=t } }
+        failure?.let { throw it }
+    }
+    override fun onStart() {
+        val report=Bundle()
+        var count=0
+        try {
+            onMain {
+                val c=targetContext
+                val hiddenNavigation=WindowInsets.Builder()
+                    .setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(),Insets.of(0,0,0,66))
+                    .setInsets(WindowInsets.Type.navigationBars(),Insets.NONE)
+                    .setVisible(WindowInsets.Type.navigationBars(),false)
+                    .build()
+                check(PanelGeometry.area(1080,2340,hiddenNavigation,true,2.75f).bottom==2252) {
+                    "Hidden gesture bar must still leave its stable navigation area free"
+                }; count++
+                val buttons=WindowInsets.Builder().setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(),Insets.of(0,0,0,144)).build()
+                check(PanelGeometry.area(1080,2340,buttons,true,3f).bottom==2172); count++
+                val sideNavigation=WindowInsets.Builder().setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(),Insets.of(0,0,144,0)).build()
+                check(PanelGeometry.area(2340,1080,sideNavigation,true,3f).right==2196); count++
+                check(PanelGeometry.area(1080,2340,WindowInsets.Builder().build(),true,3f).bottom==2244) {
+                    "Missing overlay insets must retain a safe fallback area"
+                }; count++
+                val originalGrid=Prefs(c).classicGrid
+                try {
+                    for(grid in listOf(true,false)) {
+                        Prefs(c).classicGrid=grid
+                        for((w,h) in listOf(320 to 720,360 to 640,600 to 720,840 to 360)) {
+                            val view=PanelView(c,{},true)
+                            view.measure(View.MeasureSpec.makeMeasureSpec(Style.dp(c,w),View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(Style.dp(c,h),View.MeasureSpec.EXACTLY))
+                            view.layout(0,0,view.measuredWidth,view.measuredHeight)
+                            val bmp=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
+                            view.draw(Canvas(bmp)); check(view.width>0 && view.height>0)
+                            bmp.recycle(); count++
+                        }
+                    }
+                } finally { Prefs(c).classicGrid=originalGrid }
+                // Dispatch through the real ViewGroup/ScrollView hierarchy: body and handle must both close.
+                fun drag(startY: Int, endX: Int, endY: Int, cancel: Boolean=false): Boolean {
+                    var closed=false
+                    val view=PanelView(c,{closed=true},true)
+                    view.measure(View.MeasureSpec.makeMeasureSpec(Style.dp(c,360),View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(Style.dp(c,720),View.MeasureSpec.EXACTLY))
+                    view.layout(0,0,view.measuredWidth,view.measuredHeight)
+                    val t=android.os.SystemClock.uptimeMillis()
+                    fun event(action: Int, x: Int, y: Int, elapsed: Long) {
+                        val e=MotionEvent.obtain(t,t+elapsed,action,Style.dp(c,x).toFloat(),Style.dp(c,y).toFloat(),0)
+                        view.dispatchTouchEvent(e); e.recycle()
+                    }
+                    event(MotionEvent.ACTION_DOWN,180,startY,0)
+                    event(MotionEvent.ACTION_MOVE,endX,endY,300)
+                    event(if(cancel) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP,endX,endY,600)
+                    return closed
+                }
+                check(drag(520,180,300)) { "Upward drag in body did not close shade" }; count++
+                check(drag(696,180,480)) { "Upward drag on handle did not close shade" }; count++
+                check(!drag(520,180,516)) { "Small movement closed shade" }; count++
+                check(!drag(520,300,515)) { "Horizontal movement closed shade" }; count++
+                check(!drag(520,180,300,true)) { "Cancelled gesture closed shade" }; count++
+                for(kind in 0..2) {
+                    val b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888)
+                    val canvas=Canvas(b); canvas.scale(4f,4f)
+                    val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE }
+                    when(kind) {
+                        0 -> StatusGlyphs.wifi(canvas,paint,Path())
+                        1 -> StatusGlyphs.bluetooth(canvas,paint,Path())
+                        2 -> StatusGlyphs.cellular(canvas,paint,4,true)
+                    }
+                    for(i in 0..79) check(Color.alpha(b.getPixel(i,0))==0 && Color.alpha(b.getPixel(i,79))==0 &&
+                        Color.alpha(b.getPixel(0,i))==0 && Color.alpha(b.getPixel(79,i))==0) { "Status icon $kind touches its viewport edge" }
+                    if(kind==0) check(Color.alpha(b.getPixel(40,66))>0) { "Wi-Fi dot missing" }
+                    b.recycle(); count++
+                }
+                for(tile in Tile.entries) {
+                    val v=GlyphView(c,tile).apply { lit=true }
+                    v.layout(0,0,64,64)
+                    val b=Bitmap.createBitmap(64,64,Bitmap.Config.ARGB_8888)
+                    v.draw(Canvas(b)); b.recycle(); count++
+                    QuickSettings.active(c,tile)
+                }
+                val old=Notifications.entries.toMap()
+                try {
+                    Notifications.entries.clear()
+                    fun note(id: Int, time: Long, flags: Int=0): StatusBarNotification {
+                        val n=Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle("Test").build().apply { this.flags=flags }
+                        return StatusBarNotification(c.packageName,c.packageName,id,null,android.os.Process.myUid(),0,0,n,android.os.Process.myUserHandle(),time)
+                    }
+                    val one=note(1,100); val two=note(2,200); val summary=note(3,300,Notification.FLAG_GROUP_SUMMARY); val own=note(ShadeService.NOTIFICATION_ID,400)
+                    listOf(one,two,summary,own).forEach { Notifications.entries[it.key]=it }
+                    check(Notifications.visible().map { it.id }==listOf(2,1)); count++
+                    Notifications.entries.remove(two.key); check(Notifications.visible().size==1); count++
+                    check(!Notifications.visible().any { it.notification.flags and Notification.FLAG_GROUP_SUMMARY!=0 }); count++
+                    val sortingSession=MediaSession(c,"XperiaShadeSortingTest")
+                    try {
+                        val media=Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle("Media")
+                            .setStyle(Notification.MediaStyle().setMediaSession(sortingSession.sessionToken)).build()
+                        val mediaNote=StatusBarNotification(c.packageName,c.packageName,4,null,android.os.Process.myUid(),0,0,media,android.os.Process.myUserHandle(),1L)
+                        Notifications.entries[mediaNote.key]=mediaNote
+                        check(Notifications.visible().first().id==4) { "Older media notification must precede newer ordinary notifications" }; count++
+                        val newer=note(5,10000); Notifications.entries[newer.key]=newer
+                        check(Notifications.visible().first().id==4 && Notifications.visible()[1].id==5); count++
+                    } finally { sortingSession.release() }
+                } finally { Notifications.entries.clear(); Notifications.entries.putAll(old) }
+            }
+            // Inactive, private session: exercises real MediaController commands without controlling the user's player.
+            var fixture: MediaSession?=null
+            var fixtureController: MediaController?=null
+            val calls=java.util.concurrent.ConcurrentHashMap<String,Boolean>()
+            try {
+                onMain {
+                    fixture=MediaSession(targetContext,"XperiaShadeMediaCardTest").apply {
+                        setCallback(object: MediaSession.Callback() {
+                            override fun onPlay() { calls["play"]=true }
+                            override fun onPause() { calls["pause"]=true }
+                            override fun onSkipToPrevious() { calls["previous"]=true }
+                            override fun onSkipToNext() { calls["next"]=true }
+                            override fun onSetRating(rating: Rating) { calls["favorite"]=rating.hasHeart() }
+                        },android.os.Handler(android.os.Looper.getMainLooper()))
+                        setRatingType(Rating.RATING_HEART)
+                        setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_ARTIST,"Artista de prueba")
+                            .putString(MediaMetadata.METADATA_KEY_TITLE,"Canción de prueba")
+                            .putRating(MediaMetadata.METADATA_KEY_USER_RATING,Rating.newHeartRating(false)).build())
+                        setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_PAUSED,0,1f)
+                            .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
+                                PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SET_RATING).build())
+                    }
+                    fixtureController=MediaController(targetContext,fixture!!.sessionToken)
+                }
+                waitForIdleSync()
+                onMain {
+                    val model=MediaCardModel(targetContext,fixtureController,null)
+                    check(model.artist=="Artista de prueba" && model.title=="Canción de prueba"); count++
+                    check(!model.playing && !model.favorite && MediaCommand.entries.all { model.supported(it) }); count++
+                    for(width in listOf(320,600)) {
+                        val card=MediaCardView(targetContext,model,{})
+                        card.measure(View.MeasureSpec.makeMeasureSpec(Style.dp(targetContext,width),View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(Style.dp(targetContext,200),View.MeasureSpec.AT_MOST))
+                        card.layout(0,0,card.measuredWidth,card.measuredHeight)
+                        val b=Bitmap.createBitmap(card.width,card.height,Bitmap.Config.ARGB_8888)
+                        card.draw(Canvas(b)); b.recycle(); count++
+                        if(width==320) {
+                            fun clickControls(view: View) {
+                                if(view is MediaControlButton) check(view.performClick())
+                                else if(view is android.view.ViewGroup) for(i in 0 until view.childCount) clickControls(view.getChildAt(i))
+                            }
+                            clickControls(card)
+                        }
+                    }
+                }
+                repeat(30) { if(calls.keys.containsAll(listOf("play","previous","next","favorite"))) return@repeat; Thread.sleep(50) }
+                check(listOf("play","previous","next","favorite").all { calls[it]==true }) { "Media card did not deliver commands: $calls" }; count++
+                onMain {
+                    fixture!!.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING,0,1f)
+                        .setActions(PlaybackState.ACTION_PAUSE).build())
+                }
+                waitForIdleSync()
+                onMain {
+                    val model=MediaCardModel(targetContext,fixtureController,null)
+                    check(model.playing && !model.supported(MediaCommand.NEXT) && model.execute(MediaCommand.PLAY_PAUSE)); count++
+                }
+                repeat(30) { if(calls["pause"]==true) return@repeat; Thread.sleep(50) }
+                check(calls["pause"]==true) { "Pause command did not reach session" }; count++
+            } finally { onMain { fixture?.release() } }
+            val activity=startActivitySync(Intent(targetContext,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            waitForIdleSync()
+            onMain { check(!activity.isFinishing); activity.finish() }; count++
+            val panelActivity=startActivitySync(Intent(targetContext,PanelActivity::class.java).putExtra("preview",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            waitForIdleSync()
+            onMain { check(!panelActivity.isFinishing) }; count++
+            // Attached rows: a swipe must cancel child clicks, await system acknowledgement,
+            // and preserve permanent notifications. All fixtures belong to this test app.
+            var dismissals=0; var taps=0
+            lateinit var swipeRow: SwipeNotificationLayout
+            fun mountRow(clearable: Boolean, accepted: Boolean=true) {
+                onMain {
+                    swipeRow=SwipeNotificationLayout(panelActivity,clearable,{ dismissals++; accepted },{true})
+                    swipeRow.addView(android.widget.Button(panelActivity).apply {
+                        text="Synthetic notification"; setOnClickListener { taps++ }
+                    },android.widget.LinearLayout.LayoutParams(-1,180))
+                    val scroll=android.widget.ScrollView(panelActivity).apply { addView(swipeRow) }
+                    panelActivity.setContentView(scroll)
+                }
+                waitForIdleSync()
+            }
+            fun rowGesture(endX: Float, endY: Float=60f, cancel: Boolean=false) {
+                onMain {
+                    val parent=swipeRow.parent as View
+                    val t=android.os.SystemClock.uptimeMillis()
+                    fun send(a: Int,x: Float,y: Float,ms: Long) {
+                        val e=MotionEvent.obtain(t,t+ms,a,x,y,0); parent.dispatchTouchEvent(e); e.recycle()
+                    }
+                    send(MotionEvent.ACTION_DOWN,100f,60f,0)
+                    send(MotionEvent.ACTION_MOVE,endX, endY,120)
+                    send(if(cancel) MotionEvent.ACTION_CANCEL else MotionEvent.ACTION_UP,endX,endY,240)
+                }
+                Thread.sleep(350); waitForIdleSync()
+            }
+            mountRow(true); rowGesture(100f)
+            check(taps==1 && dismissals==0) { "Tap must open without dismissing" }; count++
+            rowGesture(900f)
+            check(taps==1 && dismissals==1) { "Right swipe must dismiss without opening" }; count++
+            mountRow(true); rowGesture(-700f)
+            check(dismissals==2 && taps==1) { "Left swipe must dismiss without opening" }; count++
+            mountRow(false); rowGesture(900f)
+            check(dismissals==2) { "Permanent notification was dismissed" }; count++
+            mountRow(true); rowGesture(900f,cancel=true)
+            check(dismissals==2) { "Cancelled swipe dismissed a notification" }; count++
+            mountRow(true,false); rowGesture(900f)
+            onMain { check(swipeRow.alpha==1f && swipeRow.translationX==0f) { "Rejected cancellation left a hidden row" } }; count++
+            val first=RemoteInput.Builder("message").setLabel("Mensaje").build()
+            val second=RemoteInput.Builder("other").setLabel("Otro campo").build()
+            val fill=NotificationReply.intent(arrayOf(first,second),mapOf("message" to "prueba local", "other" to "segundo"))
+            val extracted=RemoteInput.getResultsFromIntent(fill)!!
+            check(extracted.getCharSequence("message")=="prueba local" && extracted.getCharSequence("other")=="segundo"); count++
+            val receiver=PendingIntent.getBroadcast(targetContext,990,Intent(targetContext,DebugReplyReceiver::class.java),PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val replyAction=Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(targetContext,R.drawable.ic_shade),"Responder",receiver).addRemoteInput(first).build()
+            lateinit var replyView: InlineReplyView
+            onMain {
+                DebugReplyReceiver.results=null
+                replyView=InlineReplyView(panelActivity,replyAction)
+                panelActivity.setContentView(replyView); replyView.open()
+                val editor=replyView.getChildAt(0) as android.widget.EditText
+                editor.setText("respuesta sintética local")
+                check(DebugReplyReceiver.results==null) { "Typing must never send a reply" }; count++
+                (replyView.getChildAt(1) as android.widget.Button).performClick()
+            }
+            Thread.sleep(250); waitForIdleSync()
+            onMain { check(DebugReplyReceiver.results?.getCharSequence("message")=="respuesta sintética local") { "RemoteInput did not reach local receiver" }; count++ }
+            val access=targetContext.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(ComponentName(targetContext,NotificationBridge::class.java))
+            if(access) {
+                onMain { android.service.notification.NotificationListenerService.requestRebind(ComponentName(targetContext,NotificationBridge::class.java)) }
+                fun awaitCondition(condition: () -> Boolean): Boolean {
+                    repeat(200) {
+                        var ok=false; onMain { ok=condition() }
+                        if(ok) return true
+                        Thread.sleep(100)
+                    }
+                    return false
+                }
+                check(awaitCondition { Notifications.connected }) { "Listener did not connect" }; count++
+                val shellOutput=uiAutomation.executeShellCommand("cmd notification post -t XperiaShadeIntegration xperia-integration pipeline-test").use {
+                    android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes().decodeToString()
+                }
+                check(shellOutput.contains("posting for user")) { "Test notification command failed: $shellOutput" }
+                var testNote: StatusBarNotification?=null
+                check(awaitCondition {
+                    testNote=Notifications.visible().firstOrNull { it.packageName=="com.android.shell" && it.tag=="xperia-integration" }
+                    testNote!=null
+                }) { "Synthetic system notification was not delivered" }; count++
+                check(testNote!!.notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString()=="XperiaShadeIntegration"); count++
+                onMain { NotificationBridge.instance!!.dismiss(testNote!!) }
+                check(awaitCondition { !Notifications.entries.containsKey(testNote!!.key) }) { "Dismissal not confirmed by system listener" }; count++
+            }
+            val monitor=addMonitor(MainActivity::class.java.name,null,false)
+            val pending=PendingIntent.getActivity(targetContext,810,Intent(targetContext,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),PendingIntent.FLAG_IMMUTABLE)
+            onMain { check(Launch.pending(targetContext,pending)) }
+            val opened=waitForMonitorWithTimeout(monitor,5000)
+            removeMonitor(monitor)
+            check(opened!=null) { "PendingIntent did not open activity" }; count++
+            onMain { opened?.finish() }
+            onMain { if(!panelActivity.isFinishing) panelActivity.finish() }
+            report.putString("stream","PASS: $count checks (layouts, all glyphs, notification ordering/filtering, activities${if(access) ", live listener receipt, PendingIntent and dismissal" else "; live listener skipped: access not granted"}).\n")
+            report.putInt("checks",count); finish(Activity.RESULT_OK,report)
+        } catch(t: Throwable) {
+            report.putString("stream","FAIL after $count checks: ${t.stackTraceToString()}"); finish(Activity.RESULT_CANCELED,report)
+        }
+    }
+}

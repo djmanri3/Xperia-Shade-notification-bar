@@ -1,0 +1,113 @@
+package dev.retro.xperiashade
+
+import android.content.*
+import android.graphics.*
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
+import android.text.format.DateFormat
+import android.view.View
+import kotlin.math.min
+import android.graphics.drawable.Drawable
+
+class StatusStrip(c: Context) : View(c) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var battery = 0
+    private var percentage="0%"
+    private var charging = false
+    private var safeLeft = 0
+    private var safeRight = 0
+    private var cutouts=emptyList<Rect>()
+    private var time = ""
+    private var transport = 0
+    private var wifiEnabled=false
+    private var bluetoothEnabled=false
+    private val path=Path()
+    private var icons = emptyList<Drawable>()
+    private val typeface = Style.font(c)
+    init {
+        contentDescription = "Barra Xperia. Desliza hacia abajo para abrir las notificaciones"
+        setBackgroundColor(Color.BLACK)
+        setOnApplyWindowInsetsListener { _, insets ->
+            safeLeft = insets.displayCutout?.safeInsetLeft ?: 0
+            safeRight = insets.displayCutout?.safeInsetRight ?: 0
+            cutouts=insets.displayCutout?.boundingRects.orEmpty().sortedByDescending { it.right }
+            invalidate(); insets
+        }
+    }
+    fun refresh() {
+        time=DateFormat.getTimeFormat(context).format(java.util.Date())
+        val cm=context.getSystemService(ConnectivityManager::class.java)
+        val net=cm.getNetworkCapabilities(cm.activeNetwork)
+        transport=when { net?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true -> 1; net?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)==true -> 2; else -> 0 }
+        wifiEnabled=QuickSettings.active(context,Tile.WIFI)
+        bluetoothEnabled=QuickSettings.active(context,Tile.BLUETOOTH)
+        icons=Notifications.visible().take(5).mapNotNull { n ->
+            try { n.notification.smallIcon?.loadDrawable(context)?.mutate()?.apply { setTint(Color.WHITE) } } catch (_: Exception) { null }
+        }
+        val b = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        battery = b?.getIntExtra(BatteryManager.EXTRA_LEVEL, 0)?.let { level ->
+            level * 100 / (b.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)) } ?: 0
+        charging = b?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        percentage="$battery%"
+        val signal=if(MobileSignal.inService==false) "sin servicio" else MobileSignal.level?.let { "$it de 4" } ?: "no disponible"
+        contentDescription = "Barra Xperia, batería $battery por ciento, Wi-Fi ${if(wifiEnabled) "encendido" else "apagado"}, Bluetooth ${if(bluetoothEnabled) "encendido" else "apagado"}, cobertura $signal. Desliza hacia abajo para abrir el panel"
+        invalidate()
+    }
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val d = resources.displayMetrics.density
+        val size=min(18*d,(height-6*d).coerceAtLeast(2*d))
+        val top=(height-size)/2
+        p.typeface = typeface; p.textSize=min(13*d,size); p.color=Color.WHITE; p.style=Paint.Style.FILL
+        val baseline = height/2f - (p.ascent()+p.descent())/2
+        var x=width-safeRight-5*d
+        fun reserve(w: Float): Float? {
+            for(cutout in cutouts) {
+                if(cutout.top<height && x-w<cutout.right && x>cutout.left) x=cutout.left-4*d
+            }
+            if(x-w<safeLeft+3*d) return null
+            x-=w; val left=x; x-=4*d; return left
+        }
+        reserve(p.measureText(time))?.let { canvas.drawText(time,it,baseline,p) }
+        val bw=size*1.25f; val bh=size*.61f
+        reserve(bw+2*d)?.let { left ->
+            val right=left+bw+2*d
+            p.style=Paint.Style.STROKE; p.strokeWidth=d; p.color=Color.WHITE
+            canvas.drawRect(left+2*d,height/2f-bh/2,right,height/2f+bh/2,p)
+            canvas.drawRect(left,height/2f-2*d,left+2*d,height/2f+2*d,p)
+            p.style=Paint.Style.FILL; p.color=if(battery<16) 0xffed6464.toInt() else 0xff75b642.toInt()
+            canvas.drawRect(left+4*d,height/2f-bh/2+2*d,left+4*d+(bw-4*d)*battery/100,height/2f+bh/2-2*d,p)
+            if(charging) { p.color=Color.WHITE; p.textSize=min(10*d,size); canvas.drawText("ϟ",left+8*d,baseline,p) }
+        }
+        p.style=Paint.Style.FILL; p.color=Color.WHITE; p.textSize=min(13*d,size)
+        reserve(p.measureText(percentage))?.let { canvas.drawText(percentage,it,baseline,p) }
+        fun symbol(kind: Int) {
+            val left=reserve(size) ?: return
+            canvas.save(); canvas.translate(left,top); canvas.scale(size/20f,size/20f)
+            p.color=if(kind==1 && transport!=1) 0xff929698.toInt() else Color.WHITE
+            when(kind) {
+                0 -> StatusGlyphs.cellular(canvas,p,MobileSignal.level,MobileSignal.inService)
+                1 -> StatusGlyphs.wifi(canvas,p,path)
+                2 -> StatusGlyphs.bluetooth(canvas,p,path)
+            }
+            canvas.restore()
+        }
+        if(MobileSignal.supported) symbol(0)
+        if(wifiEnabled) symbol(1)
+        if(bluetoothEnabled) symbol(2)
+        p.style=Paint.Style.FILL
+        val visibleIcons=icons.take(min(5,((x-safeLeft)/(22*d)).toInt().coerceAtLeast(0)))
+        var left=safeLeft+5*d
+        for(icon in visibleIcons) {
+            for(cutout in cutouts) {
+                if(cutout.top<height && left<cutout.right && left+16*d>cutout.left) left=cutout.right+5*d
+            }
+            if(left+size>x) break
+            icon.setBounds(left.toInt(),top.toInt(),(left+size).toInt(),(top+size).toInt())
+            icon.draw(canvas)
+            left+=22*d
+        }
+    }
+    override fun performClick(): Boolean { super.performClick(); return true }
+}
