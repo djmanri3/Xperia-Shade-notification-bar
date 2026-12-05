@@ -1,13 +1,14 @@
 plugins { id("com.android.application") }
 android {
+    buildFeatures { aidl = true }
     namespace = "dev.retro.xperiashade"
     compileSdk = 37
     defaultConfig {
         applicationId = "dev.retro.xperiashade"
         minSdk = 31
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.0.8"
+        versionCode = 12
+        versionName = "1.0.11"
         testInstrumentationRunner = "dev.retro.xperiashade.SmokeInstrumentation"
     }
     buildTypes {

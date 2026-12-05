@@ -7,6 +7,14 @@ import kotlin.math.roundToInt
 
 /** Use stable navigation bounds: accessibility overlays may receive zero visible nav insets. */
 object PanelGeometry {
+    /** Cover screens and phones use every safe pixel, including after rotation.
+     * Use display bounds, never the keyboard-reduced height, to classify the screen.
+     */
+    fun contentWidth(availableWidth: Int, displayBounds: Rect, density: Float, preferredWidthDp: Int): Int {
+        val compact=minOf(displayBounds.width(),displayBounds.height())/density<600f
+        if(compact) return availableWidth
+        return minOf(availableWidth,((if(preferredWidthDp>0) preferredWidthDp else 540)*density).roundToInt())
+    }
     fun bottomClearance(insets: WindowInsets, density: Float): Int {
         val navigation=insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())
         val gestures=insets.getInsets(WindowInsets.Type.systemGestures() or WindowInsets.Type.mandatorySystemGestures())

@@ -10,7 +10,7 @@ import android.view.View
 import kotlin.math.min
 import android.graphics.drawable.Drawable
 
-class StatusStrip(c: Context) : View(c) {
+class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View(c) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var battery = 0
     private var percentage="0%"
@@ -35,7 +35,12 @@ class StatusStrip(c: Context) : View(c) {
             invalidate(); insets
         }
     }
+    fun transparent(enabled: Boolean) { setBackgroundColor(if(enabled) Color.TRANSPARENT else Color.BLACK) }
     fun refresh() {
+        if(!showIndicators) {
+            contentDescription="Zona Xperia sin iconos. Desliza hacia abajo para abrir las notificaciones"
+            invalidate(); return
+        }
         time=DateFormat.getTimeFormat(context).format(java.util.Date())
         val cm=context.getSystemService(ConnectivityManager::class.java)
         val net=cm.getNetworkCapabilities(cm.activeNetwork)
@@ -56,6 +61,7 @@ class StatusStrip(c: Context) : View(c) {
     }
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if(!showIndicators) return
         val d = resources.displayMetrics.density
         val size=min(18*d,(height-6*d).coerceAtLeast(2*d))
         val top=(height-size)/2

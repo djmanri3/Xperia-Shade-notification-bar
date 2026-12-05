@@ -1,6 +1,39 @@
 # Validación de la entrega
 
-5 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.7.apk`, versión 1.0.7, paquete `dev.retro.xperiashade`.
+5 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.11.apk`, versión 1.0.11, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.11
+
+- Pantallas compactas (lado corto menor de 600 dp): cortina de ancho completo, sin el límite anterior de 540 dp ni un ancho compacto heredado. Pantallas grandes: conservan el ancho y la alineación configurados. La clasificación usa los límites de pantalla, no la altura reducida por el teclado.
+- Vista previa y superposición usan el mismo cálculo. Un cambio de configuración conserva la apertura de la cortina y la vuelve a medir, sin repetir la animación de entrada.
+- **64 comprobaciones aprobadas** en el Samsung SM-F971B conectado, Android 17 / API 37. Casos nuevos: pantalla exterior de 1248 px a densidad 2.25, preferencias de anchura heredadas, rotación y anchura configurable de pantalla grande.
+- Release y Lint completados; APK firmado verificado e instalado. Puente ADB conectado correctamente en Android 17. Las pruebas de tamaños son cálculos/dibujo; no equivalen a certificar todos los estados físicos del plegable.
+
+## Actualización 1.0.10
+
+- Modo transparente real con un auxiliar ADB opcional, sin root ni instalación de terceros. El auxiliar mantiene un token Binder independiente para DISABLE_CLOCK, DISABLE_NOTIFICATION_ICONS y DISABLE_SYSTEM_INFO; no usa el token persistente del comando shell send-disable-flag.
+- Comunicación AIDL con proveedor protegido por DUMP y comprobación de UID shell; llamadas del auxiliar restringidas al UID de Xperia Shade. El proceso normal de la app conserva sus permisos habituales. No hay métodos de ejecución arbitraria, lectura de pantalla o acceso a mensajes.
+- Conexión probada en el Mi 9T / Android 16. El auxiliar shell se conecta al proveedor mediante getContentProviderExternal y atribución com.android.shell. El usuario confirmó expresamente «ya funciona» tras instalar y conectar este modo.
+- En el modo básico anterior se verificó físicamente una máscara de 1080 × 96 píxeles completamente negros. Esa comprobación corresponde al fondo de respaldo, no a transparencia real. En esta versión el fondo solo se vuelve transparente después de que el auxiliar confirme la ocultación de los iconos.
+- Se restaura el token al desactivar el modo o servicio y al ocultarse la superposición; hay gestión de muerte de ambos procesos. No se ha certificado aún el comportamiento en otras ROM, perfiles secundarios o versiones Android en hardware.
+- Las 59 comprobaciones de regresión pasaron con la integración inicial. Después se corrigió exclusivamente la obtención del proveedor en el auxiliar shell y se verificó la conexión real; release y Lint recompilados correctamente. APK firmado verificado e instalado. No se repitieron pruebas de mensajería tras ese cambio limitado al arranque del auxiliar.
+
+## Actualización 1.0.9
+
+- Al desactivar Mostrar iconos de la barra Xperia, la ventana de accesibilidad conserva la altura nativa completa y una máscara negra opaca. Se elimina el antiguo alpha=0.25 y la reducción a 8 dp sobre SystemUI, que dejaban ver la barra original.
+- StatusStrip omite por completo reloj, batería e indicadores en ese modo. Conserva el gesto y una descripción accesible. Sin accesibilidad se mantiene la franja de 8 dp debajo de la barra nativa; no se afirma que la oculte.
+- La configuración explica que la solución usa fondo negro. La transparencia real no permite ocultar lo que hay detrás y no se cambia la política de otras apps ni se roba su foco.
+- Se añadió una regresión que dibuja el modo sin indicadores y comprueba todos sus píxeles: deben ser negros y opacos, sin reloj ni iconos. Suite: 59 comprobaciones aprobadas; se ajustó la prueba de restauración para esperar el fin de la animación en lugar de exigir un plazo fijo de 350 ms.
+
+## Actualización 1.0.8
+
+- Descarte horizontal sobre toda la fila, con prioridad sobre el scroll al reconocer el gesto. Se cancela el toque de apertura; funcionan ambos sentidos. Los avisos permanentes vuelven a su sitio. Si Android rechaza el descarte o no lo confirma, se restaura la fila.
+- Botón Responder directo para acciones de texto RemoteInput. Un editor por acción, claves independientes por campo, sugerencias sin envío automático y Enviar/Cancelar explícitos. El envío deja abierta la cortina y no persiste el contenido.
+- Ventana reducida cuando aparece el teclado y desplazamiento del editor completo para mantener Enviar/Cancelar visibles. Verificado en Mi 9T: teclado táctil accesible, una letra enviada exclusivamente al receptor local de depuración, callback recibido, notificación sintética retirada y panel conservado abierto al ocultarse el teclado.
+- Al abrir Xperia con accesibilidad, se solicita cerrar la cortina nativa mediante la acción pública GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE, con reintentos limitados. En la primera comprobación del gesto superior se verificó NotificationShade isVisible=false y la ventana Xperia visible. No se desactiva SystemUI.
+- Suite final: **58 comprobaciones aprobadas** en Android 16. Añade toque frente a deslizamiento, izquierda/derecha, aviso permanente, cancelación del gesto, restauración si se rechaza el descarte, claves RemoteInput independientes y entrega a un BroadcastReceiver local mediante PendingIntent mutable. No se han enviado mensajes a contactos ni a aplicaciones de terceros.
+- El receptor y la actividad de chat sintético están exclusivamente en src/debug y quedan fuera del APK release. El listener mantiene la prueba real de recepción/descarte de la notificación com.android.shell identificada como xperia-integration.
+- Debug, androidTest, release y Lint completados; Lint: 0 errores y 9 avisos. APK release firmado, verificado e instalado. Tras la instalación final, el servicio de accesibilidad previamente autorizado volvió a estar conectado (sin servicios fallidos); las terminaciones del proceso durante instrumentación pueden desconectarlo temporalmente.
 
 ## Actualización 1.0.7
 

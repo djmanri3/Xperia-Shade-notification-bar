@@ -60,6 +60,9 @@ class Prefs(c: Context) {
     var overSystem: Boolean
         get() = data.getBoolean("overSystem", true)
         set(v) { data.edit().putBoolean("overSystem", v).apply() }
+    var transparentBar: Boolean
+        get() = data.getBoolean("transparentBar",false)
+        set(v) { data.edit().putBoolean("transparentBar",v).apply() }
     var theme: XperiaTheme
         get() = XperiaTheme.fromKey(data.getString("theme",XperiaTheme.SAPPHIRE.key))
         set(v) { data.edit().putString("theme",v.key).apply() }

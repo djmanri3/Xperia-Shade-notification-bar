@@ -34,3 +34,10 @@ APIs y restricciones, documentación primaria:
 - [SignalStrengthsListener](https://developer.android.com/reference/android/telephony/TelephonyCallback.SignalStrengthsListener) y [ServiceStateListener](https://developer.android.com/reference/android/telephony/TelephonyCallback.ServiceStateListener): intensidad y disponibilidad de la red móvil sin leer identificadores de celdas.
 - [RequestPermissionActivity de AOSP Android 16](https://android.googlesource.com/platform/packages/apps/Settings/+/android16-release/src/com/android/settings/bluetooth/RequestPermissionActivity.java): confirmación del sistema para encender y apagar Bluetooth. El intent de apagado es específico de la implementación AOSP, con alternativa a Ajustes si no está disponible.
 - [MediaSessionManager](https://developer.android.com/reference/android/media/session/MediaSessionManager) y [MediaController](https://developer.android.com/reference/android/media/session/MediaController): acceso con el listener autorizado, seguimiento de metadatos/estado y envío de controles reales sin permiso privilegiado de control multimedia.
+
+## Transparencia mediante ADB
+
+- [AOSP StatusBarManager](https://android.googlesource.com/platform/frameworks/base/+/master/core/java/android/app/StatusBarManager.java): indicadores de reloj, notificaciones e información del sistema.
+- [AOSP StatusBarManagerService](https://android.googlesource.com/platform/frameworks/base/+/master/services/core/java/com/android/server/statusbar/StatusBarManagerService.java): permiso STATUS_BAR y registros asociados a la vida de un token Binder.
+- [AOSP StatusBarShellCommand](https://android.googlesource.com/platform/frameworks/base/+/master/services/core/java/com/android/server/statusbar/StatusBarShellCommand.java): comandos disponibles con identidad shell. El auxiliar usa un token propio, no el token global de estos comandos.
+- [AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE): acción pública para cerrar la cortina original al abrir Xperia.

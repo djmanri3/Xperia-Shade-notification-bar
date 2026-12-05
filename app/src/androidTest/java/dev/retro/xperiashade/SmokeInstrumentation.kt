@@ -34,6 +34,14 @@ class SmokeInstrumentation : Instrumentation() {
         try {
             onMain {
                 val c=targetContext
+                // Cover displays can be wider than the old 540 dp cap, especially with
+                // a custom density. Compact presets must not leave side gutters there.
+                val cover=android.graphics.Rect(0,0,1248,2772)
+                check(PanelGeometry.contentWidth(1248,cover,2.25f,0)==1248); count++
+                check(PanelGeometry.contentWidth(1248,cover,2.25f,360)==1248); count++
+                check(PanelGeometry.contentWidth(2772,android.graphics.Rect(0,0,2772,1248),2.25f,480)==2772); count++
+                check(PanelGeometry.contentWidth(2184,android.graphics.Rect(0,0,2184,1968),2.25f,0)==1215); count++
+                check(PanelGeometry.contentWidth(2184,android.graphics.Rect(0,0,2184,1968),2.25f,360)==810); count++
                 val hiddenNavigation=WindowInsets.Builder()
                     .setInsetsIgnoringVisibility(WindowInsets.Type.navigationBars(),Insets.of(0,0,0,66))
                     .setInsets(WindowInsets.Type.navigationBars(),Insets.NONE)
@@ -85,6 +93,15 @@ class SmokeInstrumentation : Instrumentation() {
                 check(!drag(520,180,516)) { "Small movement closed shade" }; count++
                 check(!drag(520,300,515)) { "Horizontal movement closed shade" }; count++
                 check(!drag(520,180,300,true)) { "Cancelled gesture closed shade" }; count++
+                // Hidden indicators must produce an opaque, completely blank mask. A transparent
+                // strip would expose the underlying SystemUI clock and connectivity icons.
+                val blankStrip=StatusStrip(c,false)
+                blankStrip.refresh(); blankStrip.layout(0,0,1080,96)
+                val mask=Bitmap.createBitmap(1080,96,Bitmap.Config.ARGB_8888)
+                blankStrip.draw(Canvas(mask))
+                for(y in 0 until mask.height) for(x in 0 until mask.width)
+                    check(mask.getPixel(x,y)==Color.BLACK) { "Hidden strip exposes pixels or draws indicators" }
+                mask.recycle(); count++
                 for(kind in 0..2) {
                     val b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888)
                     val canvas=Canvas(b); canvas.scale(4f,4f)
@@ -223,6 +240,14 @@ class SmokeInstrumentation : Instrumentation() {
                 }
                 Thread.sleep(350); waitForIdleSync()
             }
+            fun awaitUi(condition: () -> Boolean): Boolean {
+                repeat(40) {
+                    var ready=false; onMain { ready=condition() }
+                    if(ready) return true
+                    Thread.sleep(50)
+                }
+                return false
+            }
             mountRow(true); rowGesture(100f)
             check(taps==1 && dismissals==0) { "Tap must open without dismissing" }; count++
             rowGesture(900f)
@@ -234,7 +259,7 @@ class SmokeInstrumentation : Instrumentation() {
             mountRow(true); rowGesture(900f,cancel=true)
             check(dismissals==2) { "Cancelled swipe dismissed a notification" }; count++
             mountRow(true,false); rowGesture(900f)
-            onMain { check(swipeRow.alpha==1f && swipeRow.translationX==0f) { "Rejected cancellation left a hidden row" } }; count++
+            check(awaitUi { swipeRow.alpha==1f && swipeRow.translationX==0f }) { "Rejected cancellation left a hidden row" }; count++
             val first=RemoteInput.Builder("message").setLabel("Mensaje").build()
             val second=RemoteInput.Builder("other").setLabel("Otro campo").build()
             val fill=NotificationReply.intent(arrayOf(first,second),mapOf("message" to "prueba local", "other" to "segundo"))

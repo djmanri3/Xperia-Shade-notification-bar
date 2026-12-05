@@ -23,8 +23,15 @@ class PanelActivity : Activity() {
             v.setPadding(safe.left,safe.top,safe.right,PanelGeometry.bottomClearance(insets,resources.displayMetrics.density)); insets
         }
         val p=PanelView(this,{finish()},intent.getBooleanExtra("preview",false))
-        root.addView(p,android.widget.FrameLayout.LayoutParams(
-            resources.displayMetrics.widthPixels.coerceAtMost(Style.dp(this,540)),-1,Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        val displayBounds=windowManager.currentWindowMetrics.bounds
+        root.addView(p,android.widget.FrameLayout.LayoutParams(-1,-1,Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val available=root.width-root.paddingLeft-root.paddingRight
+            if(available>0) {
+                val width=PanelGeometry.contentWidth(available,displayBounds,resources.displayMetrics.density,Prefs(this).width)
+                if(p.layoutParams.width!=width) p.layoutParams=p.layoutParams.apply { this.width=width }
+            }
+        }
         setContentView(root)
         window.insetsController?.hide(WindowInsets.Type.statusBars())
         window.insetsController?.systemBarsBehavior=WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

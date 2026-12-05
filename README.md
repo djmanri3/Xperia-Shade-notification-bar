@@ -4,7 +4,7 @@ Aplicación Android nativa en Kotlin que recrea la barra y el panel del Xperia Z
 
 ## Instalar
 
-El APK se exporta en `dist/XperiaShade-1.0.8.apk`. Está firmado con la clave local de desarrollo para poder instalarlo directamente. No es una firma de producción ni una publicación en Google Play.
+El APK se exporta en `dist/XperiaShade-1.0.11.apk`. Está firmado con la clave local de desarrollo para poder instalarlo directamente. No es una firma de producción ni una publicación en Google Play.
 
 1. Instala el APK y abre **Xperia Shade**.
 2. Prueba **Vista previa del diseño**. Esta pantalla está identificada como ejemplo y no muestra datos reales.
@@ -15,6 +15,19 @@ El APK se exporta en `dist/XperiaShade-1.0.8.apk`. Está firmado con la clave lo
 
 Si Android bloquea el acceso a notificaciones o accesibilidad de una instalación externa, ve a Información de la aplicación → menú → **Permitir ajustes restringidos**, solo si confías en el APK. El nombre y la ubicación varían según el fabricante.
 
+## Transparencia real sin iconos de SystemUI
+
+El modo **Barra Xperia transparente · conexión ADB** conserva los indicadores Xperia sobre un fondo realmente transparente. Un proceso auxiliar iniciado explícitamente con la identidad shell oculta solamente el reloj y los iconos originales mediante un token Binder propio; no usa una franja negra para simular la transparencia.
+
+1. Instala el APK y activa accesibilidad y **Superponer barra original**.
+2. Conecta el teléfono a un ordenador con ADB ya autorizado.
+3. Desde esta carpeta ejecuta `python3 tools/start-transparent-bar.py`.
+4. Abre la app y activa **Barra Xperia transparente · conexión ADB**. Mantén **Mostrar iconos de la barra Xperia** activado si quieres ver los indicadores Xperia.
+
+No necesita root, Shizuku, Internet ni permisos concedidos mediante `pm grant`. No modifica la ROM ni los ajustes seguros. La conexión debe iniciarse de nuevo tras reiniciar, reinstalar o terminarse el proceso principal. Sin conexión se conserva un fondo negro para evitar superponer los iconos de ambas barras. Al desactivar el modo o la barra, bloquear el dispositivo o abrir la vista previa, se restauran los indicadores originales. El sistema también libera el token si muere el auxiliar; si muere la app, el auxiliar restaura su token y termina.
+
+El proveedor de conexión solo admite UID shell y exige el permiso de sistema DUMP. La interfaz del auxiliar solo admite el UID de Xperia Shade y solo permite conectar, ocultar/restaurar los tres grupos de indicadores y detener el auxiliar. No ejecuta comandos arbitrarios ni recibe notificaciones. Esta vía usa interfaces internas de Android desde el proceso shell y puede requerir adaptación en otras ROM; se ha probado en el Mi 9T con Android 16, usuario principal.
+
 ## Dos diseños
 
 - **Dos filas / 4.2**, predeterminado: diez accesos con etiquetas, turquesa, reloj grande, fecha, filas de notificación negras con texto blanco y fondo oscuro translúcido. Basado en `docs/referencia-usuario.png`, con el fondo negro solicitado posteriormente.
@@ -22,7 +35,7 @@ Si Android bloquea el acceso a notificaciones o accesibilidad de una instalació
 
 Desactiva **Cuadrícula 4.2 · dos filas de cinco** para usar el segundo diseño. Ambos usan las fuentes Roboto originales del árbol AOSP Android 4.2.2, con sus pesos Regular, Light y Bold. Los iconos son dibujos vectoriales propios inspirados en las referencias, no recursos extraídos de una ROM Sony.
 
-La configuración permite ocultar la barra dejando un tirador de 8 dp, ajustar opacidad, mostrar brillo, elegir ancho y alinear el panel a izquierda, centro o derecha. La alineación ayuda a colocar el panel en una mitad de un plegable. El ancho se limita a la pantalla actual y los márgenes respetan barras del sistema y recortes.
+La configuración permite ocultar los iconos de la barra. Con accesibilidad se conserva una franja negra opaca de toda la altura original; así no se ve SystemUI por detrás. Sin accesibilidad queda un tirador de 8 dp debajo de la barra nativa. También permite ajustar opacidad, mostrar brillo, elegir ancho y alinear el panel a izquierda, centro o derecha. La alineación ayuda a colocar el panel en una mitad de un plegable. En pantallas compactas (lado corto menor de 600 dp), incluida la exterior de un plegable, la cortina usa todo el ancho disponible aunque se hubiera seleccionado un ancho compacto. Al desplegar una pantalla grande se conserva el ancho elegido. La vista previa usa el mismo cálculo. Si la cortina está abierta al cambiar orientación o plegar/desplegar, se vuelve a ajustar. Los márgenes respetan barras del sistema y recortes.
 
 En **Aspecto clásico → Temas** se elige el color de los botones activos y del reloj grande en ambos diseños. La elección se guarda y se aplica al volver a abrir la cortina. La vista previa del reloj en la configuración utiliza el mismo color. Sapphire es el tema predeterminado.
 
@@ -64,7 +77,7 @@ export ANDROID_HOME=/ruta/al/Android/Sdk
 # Alternativa: sdk.dir=/ruta/al/Android/Sdk en local.properties
 ./gradlew :app:assembleRelease :app:lintRelease
 mkdir -p dist
-cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.8.apk
+cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.11.apk
 ```
 
 Gradle Wrapper 9.3.1 y Android Gradle Plugin 9.1.1, con Kotlin integrado en AGP. Android Studio puede importar la carpeta raíz. Para distribuir actualizaciones a terceros, configura una clave privada de producción y conserva esa misma clave en versiones posteriores; la configuración actual usa `signingConfigs.debug` de forma explícita.

@@ -33,7 +33,13 @@ class ShadeService : Service() {
     var coveringSystemBar=false
         private set
     private fun canOverlay()=Settings.canDrawOverlays(this) || (Prefs(this).overSystem && PanelAccessibilityService.instance!=null)
-    private val event: () -> Unit = { if(screenOn) strip?.refresh() }
+    private fun syncTransparency() {
+        val visible=strip?.visibility==View.VISIBLE && screenOn && !locked() && !previewVisible
+        val requested=Prefs(this).transparentBar && coveringSystemBar && visible
+        val applied=AdbStatusBar.setHidden(requested)
+        strip?.transparent(requested && applied && AdbStatusBar.hidden)
+    }
+    private val event: () -> Unit = { if(screenOn) { strip?.refresh(); syncTransparency() } }
     private val receiver=object: BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when(i.action) {
@@ -43,6 +49,7 @@ class ShadeService : Service() {
                 }
                 else -> { if(screenOn) { strip?.refresh(); Events.changed() } }
             }
+            syncTransparency()
         }
     }
     private val settingsObserver=object: ContentObserver(handler) {
@@ -96,6 +103,7 @@ class ShadeService : Service() {
         }
     }
     fun rebuild() {
+        AdbStatusBar.setHidden(false)
         closePanel(false)
         strip?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; strip=null
         if(!canOverlay()) { stopSelf(); return }
@@ -103,12 +111,14 @@ class ShadeService : Service() {
         val accessibility=PanelAccessibilityService.instance
         coveringSystemBar=prefs.overSystem && accessibility!=null
         wm=if(coveringSystemBar) accessibility!!.getSystemService(WindowManager::class.java) else getSystemService(WindowManager::class.java)
-        val bar=StatusStrip(this)
+        val bar=StatusStrip(this,prefs.showBar)
         strip=bar
         val nativeHeight=wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
-        val height=if(!prefs.showBar) Style.dp(this,8) else if(coveringSystemBar) nativeHeight.coerceAtLeast(Style.dp(this,24)) else Style.dp(this,28)
+        // A translucent or shortened mask exposes SystemUI's glyphs underneath.
+        // Keep full native height and opacity even when Xperia indicators are hidden.
+        val height=if(coveringSystemBar) nativeHeight.coerceAtLeast(Style.dp(this,24))
+            else Style.dp(this,if(prefs.showBar) 28 else 8)
         val lp=parameters(height,false)
-        if(!prefs.showBar) bar.alpha=.25f
         var downX=0f; var downY=0f; var opened=false; var eligible=false
         val threshold=Style.dp(this,18)
         fun swipe(e: MotionEvent) {
@@ -127,14 +137,15 @@ class ShadeService : Service() {
             }
         }
         bar.isClickable=false; bar.isFocusable=true
-        try { wm.addView(bar,lp); bar.refresh(); bar.visibility=if(locked() || !screenOn || previewVisible) View.GONE else View.VISIBLE }
+        try { wm.addView(bar,lp); bar.refresh(); bar.visibility=if(locked() || !screenOn || previewVisible) View.GONE else View.VISIBLE; syncTransparency() }
         catch (_: RuntimeException) { Style.toast(this,"No se pudo mostrar la barra. Revisa el permiso de superposición."); stopSelf() }
     }
     fun setPreviewVisible(visible: Boolean) {
         previewVisible=visible
         strip?.visibility=if(visible || locked() || !screenOn) View.GONE else View.VISIBLE
+        syncTransparency()
     }
-    fun openPanel() {
+    fun openPanel(animate: Boolean=true) {
         if(panel!=null || locked() || !canOverlay()) return
         val view=PanelView(this,{ closePanel() }); panel=view
         // The system can also recognise a protected edge gesture. Close only its shade,
@@ -145,7 +156,6 @@ class ShadeService : Service() {
         },delay)
         val lp=parameters(-1,true)
         val prefs=Prefs(this)
-        val max=if(prefs.width>0) prefs.width else 540
         val metrics=wm.currentWindowMetrics
         val area=PanelGeometry.area(metrics.bounds.width(),metrics.bounds.height(),metrics.windowInsets,
             coveringSystemBar,resources.displayMetrics.density)
@@ -153,7 +163,7 @@ class ShadeService : Service() {
         lp.setFitInsetsTypes(0)
         lp.gravity=Gravity.TOP or Gravity.LEFT
         lp.x=area.left; lp.y=area.top; lp.width=area.width(); lp.height=area.height()
-        val width=area.width().coerceAtMost(Style.dp(this,max))
+        val width=PanelGeometry.contentWidth(area.width(),metrics.bounds,resources.displayMetrics.density,prefs.width)
         // These are physical screen sides chosen explicitly by the user, independent of text direction.
         @Suppress("RtlHardcoded")
         val side=when(prefs.side) { 1 -> Gravity.LEFT; 2 -> Gravity.RIGHT; else -> Gravity.CENTER_HORIZONTAL }
@@ -182,7 +192,7 @@ class ShadeService : Service() {
         panelHost=host
         try {
             wm.addView(host,lp); view.requestFocus()
-            view.post { if(view.isAttachedToWindow) { view.translationY=-view.height.toFloat(); view.animate().translationY(0f).setDuration(230).setInterpolator(DecelerateInterpolator()).start() } }
+            view.post { if(animate && view.isAttachedToWindow) { view.translationY=-view.height.toFloat(); view.animate().translationY(0f).setDuration(230).setInterpolator(DecelerateInterpolator()).start() } }
         } catch (_: RuntimeException) { panel=null; panelHost=null; Style.toast(this,"No se pudo abrir la superposición") }
     }
     fun closePanel(animate: Boolean=true) {
@@ -196,10 +206,13 @@ class ShadeService : Service() {
         else remove()
     }
     override fun onConfigurationChanged(config: Configuration) {
+        val reopen=panel!=null
         super.onConfigurationChanged(config); rebuild()
+        if(reopen) openPanel(false)
     }
     override fun onBind(intent: Intent?): IBinder?=null
     override fun onDestroy() {
+        AdbStatusBar.setHidden(false)
         if(::cellularMonitor.isInitialized) cellularMonitor.stop()
         handler.removeCallbacksAndMessages(null); closePanel(false)
         strip?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; strip=null
