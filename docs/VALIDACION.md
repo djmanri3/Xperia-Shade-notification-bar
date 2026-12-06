@@ -1,6 +1,31 @@
 # Validación de la entrega
 
-5 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.11.apk`, versión 1.0.11, paquete `dev.retro.xperiashade`.
+6 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.14.apk`, versión 1.0.14, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.14
+
+- Agrupación local por paquete y UserHandle, preservando el orden de llegada más reciente. Los resúmenes de grupo del sistema siguen excluidos para evitar duplicados. Las sesiones multimedia se muestran primero como bloque independiente.
+- Cabecera negra clásica con icono, nombre, contador y título más reciente. Tocar o usar las acciones accesibles Expandir/Contraer muestra los avisos originales con sus acciones y RemoteInput. Las vistas de avisos se crean al primer despliegue y se reutilizan al contraer/desplegar.
+- El estado de apertura se conserva durante las actualizaciones de una misma cortina. Deslizar la cabecera solicita descartar únicamente su instantánea de avisos y solo si todos son descartables; los avisos permanentes quedan protegidos.
+- **77 comprobaciones aprobadas** en el Samsung SM-F971B con Android 17. Nuevas pruebas de aplicaciones intercaladas, perfiles separados, carga diferida, expansión por toque, contracción y expansión por accesibilidad y ejecución de acciones individuales.
+- Build debug/androidTest/release y Lint completados; Lint sin errores. Firma del APK de entrega verificada e instalado en el dispositivo. Las pruebas usan notificaciones y acciones sintéticas; no responden a personas ni descartan avisos personales.
+- Comprobación visual en el Samsung: Telegram aparece como una cabecera con 3 notificaciones; tocar su flecha despliega los avisos individuales y cambia la flecha para contraer. Se dejó el grupo contraído al terminar, sin abrir ni descartar mensajes. El bloque multimedia siguió el primero.
+
+## Actualización 1.0.13
+
+- Franja del notch/cámara del mismo gris #202020 que los botones mientras la cortina transparente está desplegada. Se dibujan indicadores Xperia sobre la franja; la transparencia original se conserva al retirarse la ventana.
+- El usuario confirmó en el Samsung que recupera la transparencia al cerrar y que el ajuste quedó solucionado. Compilación release y Lint correctos.
+
+## Actualización 1.0.12
+
+- SDK oficial Shizuku 13.1.5 (API y provider), con licencia MIT incluida en assets/licenses. Se requiere servidor Shizuku 13 o posterior para crear el UserService con Context.
+- Pantalla clásica Shizuku · conectar sin Python: instrucciones, estado de conexión, permiso solicitado solo al pulsar y activación de la transparencia tras conectar. Reconexión con callbacks cuando Shizuku sigue iniciado y la preferencia ya estaba activada. No hay sondeo periódico.
+- UserService no daemon, compartiendo el control limitado de iconos del auxiliar ADB. Comprobación del UID de Xperia Shade, token independiente y transacción destroy de Shizuku para restaurar y terminar. La conexión ADB anterior se mantiene como alternativa.
+- Pruebas nuevas: identidad/origen de conexión, reconexión al mismo Binder sin adjuntar dos veces, ocultación y restauración en una fixture local, desconexión de un origen distinto y apertura de la pantalla Shizuku. La fixture no obtiene privilegios ni modifica SystemUI.
+- Las primeras ejecuciones de UI se interrumpieron porque el teléfono estaba bloqueado. La prueba ahora espera que las vistas estén colocadas antes de enviar el gesto.
+- **70 comprobaciones aprobadas** en Mi 9T con Android 16 tras desbloquear el teléfono. Build debug/androidTest/release y Lint completados, sin errores de Lint. APK 1.0.12 firmado verificado e instalado.
+- Shizuku oficial 13.6.0 instalado. El usuario inició y autorizó Shizuku desde el teléfono. Verificación real: proceso shell dev.retro.xperiashade:status_icons activo y token de iconos con flags 0x00920000 en StatusBarManagerService. La captura de comprobación muestra el fondo del lanzador a través de la barra y únicamente los indicadores Xperia. No se usó el script Python para esta conexión.
+- Los permisos y la autorización fueron concedidos por el usuario; no se utilizó pm grant ni se modificaron ajustes seguros. El APK mantiene la alternativa ADB para instalaciones anteriores.
 
 ## Actualización 1.0.11
 
@@ -135,3 +160,9 @@ Estos datos son los marcos físicos del Mi 9T probado, no tamaños fijos emplead
 No se ha certificado Android 12–15 ni Android 17 en hardware, otros fabricantes, hardware plegable, cámaras perforadas ni cambios de densidad a nivel de dispositivo. Los tamaños/orientaciones se prueban mediante medición y dibujo de vistas, no equivalen a esos dispositivos físicos. No se han enviado respuestas a aplicaciones de mensajería de terceros ni se han alterado Wi-Fi, Bluetooth, sonido, brillo o rotación del teléfono como parte de las pruebas automáticas. La apertura de cada pantalla y las respuestas dependen también del fabricante y de la aplicación emisora.
 
 El proyecto documenta esas restricciones y las alternativas implementadas en `LIMITACIONES.md`.
+
+## Capturas y publicación 1.0.14
+
+- Capturas obtenidas mediante adb exec-out screencap en Mi 9T. La actividad ScreenshotActivity pertenece únicamente a src/debug, usa PanelView, MediaCardView y NotificationGroupView de producción y genera mensajes sintéticos solo en memoria. No modifica la lista del listener ni publica notificaciones.
+- Las preferencias de cuadrícula, tema y brillo se restituyen inmediatamente después de construir la vista de demostración. La sesión multimedia de ejemplo es privada e inactiva; no controla el reproductor del usuario.
+- Capturas revisadas antes de adjuntarlas al README. Incluyen dos filas, expansión de grupos con respuesta y modo de una fila. No se incluyen capturas previas del teléfono con mensajes reales.

@@ -41,3 +41,8 @@ APIs y restricciones, documentación primaria:
 - [AOSP StatusBarManagerService](https://android.googlesource.com/platform/frameworks/base/+/master/services/core/java/com/android/server/statusbar/StatusBarManagerService.java): permiso STATUS_BAR y registros asociados a la vida de un token Binder.
 - [AOSP StatusBarShellCommand](https://android.googlesource.com/platform/frameworks/base/+/master/services/core/java/com/android/server/statusbar/StatusBarShellCommand.java): comandos disponibles con identidad shell. El auxiliar usa un token propio, no el token global de estos comandos.
 - [AccessibilityService](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService#GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE): acción pública para cerrar la cortina original al abrir Xperia.
+
+## Shizuku
+
+- [SDK y guía oficial](https://github.com/RikkaApps/Shizuku-API): autorización, UserService, modo no daemon y transacción destroy. Se utiliza la versión 13.1.5.
+- [Inicio mediante depuración inalámbrica](https://shizuku.rikka.app/guide/setup/): configuración manual en el teléfono y reinicio del servicio tras cada arranque.

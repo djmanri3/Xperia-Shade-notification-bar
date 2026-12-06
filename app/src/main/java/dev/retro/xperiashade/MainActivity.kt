@@ -81,17 +81,16 @@ class MainActivity : Activity() {
             startActivity(Intent(this,ThemesActivity::class.java))
         })
         toggle("Cuadrícula 4.2 · dos filas de cinco",prefs.classicGrid) { prefs.classicGrid=it; rebuildOverlay() }
-        toggle("Barra Xperia transparente · conexión ADB",prefs.transparentBar) {
+        root.addView(Style.button(this,"Shizuku · conectar sin Python") { startActivity(Intent(this,ShizukuActivity::class.java)) })
+        toggle("Barra Xperia transparente",prefs.transparentBar) {
             if(it && (!AdbStatusBar.connected || PanelAccessibilityService.instance==null || !prefs.overSystem)) {
-                AlertDialog.Builder(this).setTitle("Transparencia real")
-                    .setMessage("Requiere accesibilidad, Superponer barra original y la conexión ADB. Desde la carpeta del proyecto ejecuta: python3 tools/start-transparent-bar.py. La conexión oculta los iconos originales con un token temporal y permite dibujar los Xperia sobre un fondo transparente. Debe iniciarse de nuevo tras reiniciar o si Android termina el proceso de la app. Sin conexión se conserva el fondo negro.")
-                    .setPositiveButton("Aceptar",null).show()
+                startActivity(Intent(this,ShizukuActivity::class.java))
                 root.post { build() }
             } else { prefs.transparentBar=it; rebuildOverlay() }
         }
-        root.addView(Style.text(this,if(AdbStatusBar.connected) "Conexión ADB disponible · transparencia real sin root" else "Conexión ADB sin iniciar · fondo negro para evitar iconos duplicados",12f,Style.muted))
+        root.addView(Style.text(this,if(AdbStatusBar.connected) "${AdbStatusBar.source} conectado · transparencia real sin root" else "Conecta con Shizuku para activar la transparencia real",12f,Style.muted))
         toggle("Mostrar iconos de la barra Xperia",prefs.showBar) { prefs.showBar=it; rebuildOverlay() }
-        root.addView(Style.text(this,"Al ocultar los iconos, se conserva una franja negra y el gesto de apertura. Con accesibilidad cubre toda la barra original. Para un fondo realmente transparente, activa el modo con conexión ADB. Accesibilidad sola no puede ocultar los iconos de SystemUI.",12f,Style.muted))
+        root.addView(Style.text(this,"Al ocultar los iconos, se conserva una franja negra y el gesto de apertura. Con accesibilidad cubre toda la barra original. Para un fondo realmente transparente, conecta con Shizuku. Accesibilidad sola no puede ocultar los iconos de SystemUI.",12f,Style.muted))
         toggle("Superponer barra original · requiere accesibilidad",prefs.overSystem) { prefs.overSystem=it; rebuildOverlay(); build() }
         toggle("Mostrar deslizador de brillo al abrir",prefs.brightness) { prefs.brightness=it; rebuildOverlay() }
         root.addView(Style.text(this,"Fondo del panel · ${prefs.opacity}% de opacidad",14f,Style.muted))
@@ -110,9 +109,9 @@ class MainActivity : Activity() {
             prefs.width=when(it){1->360;2->480;else->0}; rebuildOverlay()
         }
         section("Ayuda y límites de Android")
-        root.addView(Style.text(this,"• Toca Wi-Fi para usar su interruptor del sistema. Android moderno impide cambiarlo silenciosamente.\n• Toca Bluetooth para alternarlo en Android 12; en Android 13+ se pide confirmación del sistema, si el fabricante la admite. Si no, se abren sus ajustes.\n• Mantén pulsado un ajuste rápido para abrir sus ajustes completos.\n• La cobertura muestra la intensidad real de la suscripción predeterminada. Una cruz indica ausencia de servicio o información no disponible. Bluetooth solo aparece cuando está encendido y tiene permiso.\n• Backlight abre el brillo. A alterna el modo automático. Brillo y rotación requieren modificar ajustes.\n• Sound alterna sonido y vibración. Si Android o el fabricante lo impiden, se abre Ajustes.\n• Desliza una notificación a un lado para descartarla; Responder aparece directamente si la aplicación admite respuestas; ⋯ muestra acciones y descarte. Las permanentes no se borran.\n• El botón Settings abre los ajustes del teléfono; mantenlo pulsado para volver a esta aplicación.\n• Android puede ocultar contenido sensible o bloquear superposiciones en pantallas protegidas.\n• Algunos fabricantes requieren permitir actividad en segundo plano. Tras reiniciar, abre la aplicación y activa la barra.\n• En APK descargados, Android puede exigir habilitar ‘Permitir ajustes restringidos’ en la información de la app para activar los servicios.",14f,Style.muted))
+        root.addView(Style.text(this,"• Toca Wi-Fi para usar su interruptor del sistema. Android moderno impide cambiarlo silenciosamente.\n• Toca Bluetooth para alternarlo en Android 12; en Android 13+ se pide confirmación del sistema, si el fabricante la admite. Si no, se abren sus ajustes.\n• Mantén pulsado un ajuste rápido para abrir sus ajustes completos.\n• La cobertura muestra la intensidad real de la suscripción predeterminada. Una cruz indica ausencia de servicio o información no disponible. Bluetooth solo aparece cuando está encendido y tiene permiso.\n• Backlight abre el brillo. A alterna el modo automático. Brillo y rotación requieren modificar ajustes.\n• Sound alterna sonido y vibración. Si Android o el fabricante lo impiden, se abre Ajustes.\n• Los avisos de una misma aplicación se agrupan en una fila desplegable. Toca su cabecera para verlos.\n• Desliza una notificación a un lado para descartarla; Responder aparece directamente si la aplicación admite respuestas; ⋯ muestra acciones y descarte. Las permanentes no se borran.\n• El botón Settings abre los ajustes del teléfono; mantenlo pulsado para volver a esta aplicación.\n• Android puede ocultar contenido sensible o bloquear superposiciones en pantallas protegidas.\n• Algunos fabricantes requieren permitir actividad en segundo plano. Tras reiniciar, abre la aplicación y activa la barra.\n• En APK descargados, Android puede exigir habilitar ‘Permitir ajustes restringidos’ en la información de la app para activar los servicios.",14f,Style.muted))
         root.addView(Style.button(this,"Crear notificación de prueba") { testNotification() })
-        root.addView(Style.text(this,"Sin Internet, publicidad ni analítica. Recreación independiente: no es una aplicación oficial de Sony. Versión 1.0.11 · Android 12+ · target Android 17 (API 37).",12f,Style.muted))
+        root.addView(Style.text(this,"Sin Internet, publicidad ni analítica. Recreación independiente: no es una aplicación oficial de Sony. Versión 1.0.14 · Android 12+ · target Android 17 (API 37).",12f,Style.muted))
         building=false
     }
     private fun section(title: String) {

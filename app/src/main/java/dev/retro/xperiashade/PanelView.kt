@@ -29,6 +29,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
     private val handler = Handler(Looper.getMainLooper())
     private var updateQueued = false
     private var renderedSignature: String? = null
+    private val expandedGroups=mutableSetOf<NotificationGroupKey>()
     private val render = Runnable { updateQueued = false; if (isAttachedToWindow) renderNotifications() }
     private val dismissAll: Button
     private val lock = c.getSystemService(KeyguardManager::class.java)
@@ -50,7 +51,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
     init {
         orientation = VERTICAL; isFocusableInTouchMode = true
         setBackgroundColor(Color.argb(prefs.opacity * 255 / 100, 0, 0, 0))
-        val controls = LinearLayout(c).apply { orientation = VERTICAL; setBackgroundColor(0xff202020.toInt()) }
+        val controls = LinearLayout(c).apply { orientation = VERTICAL; setBackgroundColor(Style.quickSettingsBackground) }
         val rows = if(prefs.classicGrid) listOf(Tile.entries.take(5), Tile.entries.drop(5))
             else listOf(listOf(Tile.SOUND, Tile.BLUETOOTH, Tile.WIFI, Tile.DATA, Tile.SETTINGS))
         for(row in rows) {
@@ -250,7 +251,14 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         } else {
             val media=MediaSessions.current(context)
             if(media!=null) list.addView(MediaCardView(context,media,close))
-            Notifications.visible().filterNot { media?.matches(it)==true }.forEach { list.addView(notification(it)) }
+            val groups=NotificationGroups.from(Notifications.visible().filterNot { media?.matches(it)==true })
+            expandedGroups.retainAll(groups.filter { it.items.size>1 }.map { it.key }.toSet())
+            groups.forEach { group ->
+                if(group.items.size==1) list.addView(notification(group.items.first()))
+                else list.addView(NotificationGroupView(context,group,group.key in expandedGroups,
+                    { expanded -> if(expanded) expandedGroups.add(group.key) else expandedGroups.remove(group.key) },
+                    { notification(it) }))
+            }
             if(list.childCount==0) empty("No hay notificaciones")
         }
         dismissAll.visibility=if(!preview && Notifications.visible().any { it.isClearable }) View.VISIBLE else View.GONE

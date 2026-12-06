@@ -7,7 +7,7 @@ import android.os.*
  * Only controls three status icon flags. Its own Binder token is automatically
  * removed by system_server if this process dies; no persistent shell disable token.
  */
-class AdbStatusBarDaemon(private val appUid: Int) : IStatusBarBridge.Stub() {
+open class AdbStatusBarDaemon(private val appUid: Int) : IStatusBarBridge.Stub() {
     private val token=Binder()
     private val lock=Any()
     private var client: IBinder?=null
@@ -30,7 +30,7 @@ class AdbStatusBarDaemon(private val appUid: Int) : IStatusBarBridge.Stub() {
     override fun attach(client: IBinder): Boolean {
         authorized()
         synchronized(lock) {
-            if(this.client!=null) return false
+            if(this.client!=null) return this.client==client
             this.client=client
             client.linkToDeath({ apply(false); Process.killProcess(Process.myPid()) },0)
         }
@@ -38,6 +38,11 @@ class AdbStatusBarDaemon(private val appUid: Int) : IStatusBarBridge.Stub() {
     }
     override fun setHidden(hidden: Boolean): Boolean { authorized(); return apply(hidden) }
     override fun stop() { authorized(); apply(false); Process.killProcess(Process.myPid()) }
+    override fun destroy() {
+        val uid=Binder.getCallingUid()
+        check(uid==appUid || uid==2000 || uid==0) { "Unexpected destroy caller" }
+        apply(false); Process.killProcess(Process.myPid())
+    }
     companion object {
         @JvmStatic fun main(args: Array<String>) {
             check(Process.myUid()==2000) { "Start this helper using adb shell" }

@@ -34,6 +34,53 @@ class SmokeInstrumentation : Instrumentation() {
         try {
             onMain {
                 val c=targetContext
+                // Local Binder fixture: validate connection ownership and restoration without
+                // requiring a Shizuku grant or touching the system status bar.
+                if(!AdbStatusBar.connected) {
+                    var stopped=false; var hidden=false; var attaches=0
+                    val bridge=object: IStatusBarBridge.Stub() {
+                        override fun attach(client: android.os.IBinder): Boolean { attaches++; return true }
+                        override fun setHidden(value: Boolean): Boolean { hidden=value; return true }
+                        override fun stop() { hidden=false; stopped=true }
+                        override fun destroy() { stop() }
+                    }
+                    try {
+                        check(AdbStatusBar.connect(bridge,"test") && AdbStatusBar.source=="test"); count++
+                        check(AdbStatusBar.connect(bridge,"test") && attaches==1); count++
+                        check(AdbStatusBar.setHidden(true) && hidden && AdbStatusBar.hidden); count++
+                        AdbStatusBar.disconnect("Shizuku")
+                        check(AdbStatusBar.connected && !stopped); count++
+                        AdbStatusBar.disconnect("test")
+                        check(!AdbStatusBar.connected && !hidden && stopped && AdbStatusBar.source==null); count++
+                    } finally { AdbStatusBar.disconnect("test") }
+                }
+                // Group interleaved arrivals by application, keeping profiles separate.
+                fun groupedNote(id: Int,pkg: String,user: android.os.UserHandle=android.os.Process.myUserHandle()): StatusBarNotification {
+                    val n=Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle("Aviso $id").build()
+                    return StatusBarNotification(pkg,pkg,id,null,android.os.Process.myUid(),0,0,n,user,id.toLong())
+                }
+                val newest=groupedNote(3,c.packageName)
+                val other=groupedNote(2,"example.other")
+                val older=groupedNote(1,c.packageName)
+                val grouped=NotificationGroups.from(listOf(newest,other,older))
+                check(grouped.size==2 && grouped[0].items.map { it.id }==listOf(3,1) && grouped[1].items.single().id==2); count++
+                val otherProfile=groupedNote(4,c.packageName,android.os.UserHandle.getUserHandleForUid(100000+android.os.Process.myUid()))
+                check(NotificationGroups.from(listOf(newest,otherProfile)).size==2); count++
+                var expandedState=false; var created=0; var actions=0
+                val groupView=NotificationGroupView(c,grouped[0],false,{ expandedState=it }) {
+                    created++
+                    android.widget.Button(c).apply { text="Synthetic action"; setOnClickListener { actions++ } }
+                }
+                check(!groupView.expanded && created==0); count++
+                val groupHeader=(groupView.getChildAt(0) as android.view.ViewGroup).getChildAt(0)
+                groupHeader.performClick()
+                check(groupView.expanded && expandedState && created==2); count++
+                groupHeader.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_COLLAPSE,null)
+                check(!groupView.expanded && !expandedState); count++
+                groupHeader.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_EXPAND,null)
+                check(groupView.expanded && created==2); count++
+                ((groupView.getChildAt(1) as android.view.ViewGroup).getChildAt(0)).performClick()
+                check(actions==1); count++
                 // Cover displays can be wider than the old 540 dp cap, especially with
                 // a custom density. Compact presets must not leave side gutters there.
                 val cover=android.graphics.Rect(0,0,1248,2772)
@@ -209,6 +256,9 @@ class SmokeInstrumentation : Instrumentation() {
             val activity=startActivitySync(Intent(targetContext,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             waitForIdleSync()
             onMain { check(!activity.isFinishing); activity.finish() }; count++
+            val shizukuActivity=startActivitySync(Intent(targetContext,ShizukuActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            waitForIdleSync()
+            onMain { check(!shizukuActivity.isFinishing); shizukuActivity.finish() }; count++
             val panelActivity=startActivitySync(Intent(targetContext,PanelActivity::class.java).putExtra("preview",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             waitForIdleSync()
             onMain { check(!panelActivity.isFinishing) }; count++
@@ -226,6 +276,12 @@ class SmokeInstrumentation : Instrumentation() {
                     panelActivity.setContentView(scroll)
                 }
                 waitForIdleSync()
+                var laidOut=false
+                repeat(40) {
+                    onMain { laidOut=swipeRow.isAttachedToWindow && swipeRow.width>0 && swipeRow.height>0 }
+                    if(!laidOut) Thread.sleep(50)
+                }
+                check(laidOut) { "Notification fixture was not laid out" }
             }
             fun rowGesture(endX: Float, endY: Float=60f, cancel: Boolean=false) {
                 onMain {
@@ -249,7 +305,7 @@ class SmokeInstrumentation : Instrumentation() {
                 return false
             }
             mountRow(true); rowGesture(100f)
-            check(taps==1 && dismissals==0) { "Tap must open without dismissing" }; count++
+            check(taps==1 && dismissals==0) { "Tap must open without dismissing: taps=$taps dismissals=$dismissals width=${swipeRow.width} height=${swipeRow.height}" }; count++
             rowGesture(900f)
             check(taps==1 && dismissals==1) { "Right swipe must dismiss without opening" }; count++
             mountRow(true); rowGesture(-700f)

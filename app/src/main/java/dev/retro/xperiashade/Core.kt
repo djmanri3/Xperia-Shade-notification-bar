@@ -16,6 +16,7 @@ object Style {
     fun font(c: Context, weight: String = "Regular"): Typeface = fonts.getOrPut(weight) {
         Typeface.createFromAsset(c.assets,"fonts/Roboto-$weight.ttf")
     }
+    const val quickSettingsBackground = 0xff202020.toInt()
     val accent = Color.rgb(40, 198, 205)
     val main = Color.rgb(27, 29, 30)
     val muted = Color.rgb(181, 185, 186)

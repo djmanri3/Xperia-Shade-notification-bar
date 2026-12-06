@@ -26,6 +26,7 @@ class ShadeService : Service() {
     private var strip: StatusStrip?=null
     private var panel: PanelView?=null
     private var panelHost: FrameLayout?=null
+    private var panelHeader: StatusStrip?=null
     private val handler=Handler(Looper.getMainLooper())
     private var screenOn=true
     private var previewVisible=false
@@ -39,7 +40,7 @@ class ShadeService : Service() {
         val applied=AdbStatusBar.setHidden(requested)
         strip?.transparent(requested && applied && AdbStatusBar.hidden)
     }
-    private val event: () -> Unit = { if(screenOn) { strip?.refresh(); syncTransparency() } }
+    private val event: () -> Unit = { if(screenOn) { strip?.refresh(); panelHeader?.refresh(); syncTransparency() } }
     private val receiver=object: BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when(i.action) {
@@ -169,11 +170,29 @@ class ShadeService : Service() {
         val side=when(prefs.side) { 1 -> Gravity.LEFT; 2 -> Gravity.RIGHT; else -> Gravity.CENTER_HORIZONTAL }
         val host=FrameLayout(this).apply { setOnClickListener { closePanel() } }
         host.addView(view,FrameLayout.LayoutParams(width,-1,Gravity.TOP or side))
+        // The transparent strip is below this window. Draw a matching status strip
+        // in the cutout gap so its indicators remain visible over an opaque header.
+        val header=if(prefs.transparentBar && coveringSystemBar) StatusStrip(this,prefs.showBar).apply {
+            setBackgroundColor(Style.quickSettingsBackground)
+            visibility=View.GONE
+            host.addView(this,FrameLayout.LayoutParams(-1,0,Gravity.TOP))
+            refresh()
+        } else null
+        panelHeader=header
         val fullHeight=lp.height
         host.setOnApplyWindowInsetsListener { v, insets ->
             val cutout=insets.displayCutout
             // Side/bottom safety is already applied to the window; avoid counting those insets twice.
-            v.setPadding(0,if(coveringSystemBar) cutout?.safeInsetTop ?: 0 else 0,0,0)
+            val cutoutTop=if(coveringSystemBar) cutout?.safeInsetTop ?: 0 else 0
+            val solidHeader=header!=null && cutoutTop>0
+            val top=if(solidHeader) maxOf(cutoutTop,insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top) else cutoutTop
+            // Use margins rather than parent padding: the status header occupies the gap.
+            val contentParams=view.layoutParams as FrameLayout.LayoutParams
+            if(contentParams.topMargin!=top) { contentParams.topMargin=top; view.layoutParams=contentParams }
+            header?.let {
+                it.visibility=if(solidHeader) View.VISIBLE else View.GONE
+                if(it.layoutParams.height!=top) it.layoutParams=it.layoutParams.apply { height=top }
+            }
             val ime=insets.getInsets(WindowInsets.Type.ime()).bottom
             val visible=insets.isVisible(WindowInsets.Type.ime())
             val next=if(!visible) fullHeight else if(ime>0) (v.height-ime).coerceIn(1,fullHeight) else lp.height
@@ -193,12 +212,12 @@ class ShadeService : Service() {
         try {
             wm.addView(host,lp); view.requestFocus()
             view.post { if(animate && view.isAttachedToWindow) { view.translationY=-view.height.toFloat(); view.animate().translationY(0f).setDuration(230).setInterpolator(DecelerateInterpolator()).start() } }
-        } catch (_: RuntimeException) { panel=null; panelHost=null; Style.toast(this,"No se pudo abrir la superposición") }
+        } catch (_: RuntimeException) { panel=null; panelHost=null; panelHeader=null; Style.toast(this,"No se pudo abrir la superposición") }
     }
     fun closePanel(animate: Boolean=true) {
         val current=panel ?: return
         val host=panelHost ?: return
-        panel=null; panelHost=null
+        panel=null; panelHost=null; panelHeader=null
         current.animate().cancel()
         getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(current.windowToken,0)
         val remove={ if(host.isAttachedToWindow) wm.removeViewImmediate(host) }

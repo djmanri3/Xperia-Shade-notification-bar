@@ -2,9 +2,19 @@
 
 Aplicación Android nativa en Kotlin que recrea la barra y el panel del Xperia Z de Jelly Bean. Android 12 o superior; `minSdk 31`, `compileSdk/targetSdk 37` (Android 17). Sin root, sin Internet y sin componentes Material.
 
+## Capturas
+
+Capturas reales de las vistas de la app en un dispositivo Android. Se usa una pantalla de documentación de la compilación debug con avisos y música de ejemplo en memoria; no son notificaciones ni conversaciones personales. Esta pantalla de demostración no se incluye en el APK de la release.
+
+| Panel de dos filas y grupo colapsado | Grupo desplegado y acciones individuales | Modo clásico de una fila |
+| --- | --- | --- |
+| <img src="docs/screenshots/panel-agrupado.png" alt="Panel Xperia de dos filas con tres avisos agrupados" width="280"> | <img src="docs/screenshots/grupo-desplegado.png" alt="Grupo de notificaciones desplegado con botones Responder" width="280"> | <img src="docs/screenshots/panel-una-fila.png" alt="Panel Xperia de una fila con controles multimedia y avisos desplegados" width="280"> |
+
+Para regenerarlas: instala la compilación debug, desbloquea el teléfono conectado por ADB y ejecuta `python3 tools/capture-screenshots.py`. El script de capturas es una utilidad de desarrollo; no se necesita para usar la aplicación ni Shizuku.
+
 ## Instalar
 
-El APK se exporta en `dist/XperiaShade-1.0.11.apk`. Está firmado con la clave local de desarrollo para poder instalarlo directamente. No es una firma de producción ni una publicación en Google Play.
+Descarga el APK de la [release v1.0.14](https://github.com/djmanri3/Xperia-Shade-notification-bar/releases/tag/v1.0.14). También se exporta en `dist/XperiaShade-1.0.14.apk`. Está firmado con la clave local de desarrollo para poder instalarlo directamente. No es una firma de producción ni una publicación en Google Play.
 
 1. Instala el APK y abre **Xperia Shade**.
 2. Prueba **Vista previa del diseño**. Esta pantalla está identificada como ejemplo y no muestra datos reales.
@@ -15,18 +25,21 @@ El APK se exporta en `dist/XperiaShade-1.0.11.apk`. Está firmado con la clave l
 
 Si Android bloquea el acceso a notificaciones o accesibilidad de una instalación externa, ve a Información de la aplicación → menú → **Permitir ajustes restringidos**, solo si confías en el APK. El nombre y la ubicación varían según el fabricante.
 
-## Transparencia real sin iconos de SystemUI
+## Transparencia real con Shizuku, sin Python
 
-El modo **Barra Xperia transparente · conexión ADB** conserva los indicadores Xperia sobre un fondo realmente transparente. Un proceso auxiliar iniciado explícitamente con la identidad shell oculta solamente el reloj y los iconos originales mediante un token Binder propio; no usa una franja negra para simular la transparencia.
+1. Instala [Shizuku desde su web oficial](https://shizuku.rikka.app/download/).
+2. En Shizuku, sigue **Iniciar mediante depuración inalámbrica**. Android 11+ permite hacerlo desde el propio teléfono, sin root ni ordenador.
+3. En Xperia Shade, habilita accesibilidad y **Superponer barra original**.
+4. Abre **Shizuku · conectar sin Python**, pulsa **Conectar y activar transparencia** y acepta la autorización de Xperia Shade que muestra Shizuku.
+5. Mantén **Mostrar iconos de la barra Xperia** activado si quieres ver los indicadores Xperia sobre el fondo transparente.
 
-1. Instala el APK y activa accesibilidad y **Superponer barra original**.
-2. Conecta el teléfono a un ordenador con ADB ya autorizado.
-3. Desde esta carpeta ejecuta `python3 tools/start-transparent-bar.py`.
-4. Abre la app y activa **Barra Xperia transparente · conexión ADB**. Mantén **Mostrar iconos de la barra Xperia** activado si quieres ver los indicadores Xperia.
+Tras reiniciar, hay que volver a iniciar Shizuku. Si sigue iniciado y autorizado, Xperia Shade reconecta su servicio al abrir la app cuando la transparencia está activada. No se piden permisos automáticamente. Si no está iniciado o se deniega el acceso, la app informa del estado y conserva el fondo negro. La autorización se revoca desde Shizuku.
 
-No necesita root, Shizuku, Internet ni permisos concedidos mediante `pm grant`. No modifica la ROM ni los ajustes seguros. La conexión debe iniciarse de nuevo tras reiniciar, reinstalar o terminarse el proceso principal. Sin conexión se conserva un fondo negro para evitar superponer los iconos de ambas barras. Al desactivar el modo o la barra, bloquear el dispositivo o abrir la vista previa, se restauran los indicadores originales. El sistema también libera el token si muere el auxiliar; si muere la app, el auxiliar restaura su token y termina.
+El SDK oficial 13.1.5 inicia un UserService no persistente. El auxiliar oculta únicamente el reloj y los grupos de iconos originales mediante un token Binder propio; no ejecuta comandos libres ni recibe mensajes. Conserva la restauración al desactivar la barra, bloquear el dispositivo o morir alguno de los procesos. No modifica la ROM ni los ajustes seguros. Las interfaces internas de SystemUI pueden variar por ROM.
 
-El proveedor de conexión solo admite UID shell y exige el permiso de sistema DUMP. La interfaz del auxiliar solo admite el UID de Xperia Shade y solo permite conectar, ocultar/restaurar los tres grupos de indicadores y detener el auxiliar. No ejecuta comandos arbitrarios ni recibe notificaciones. Esta vía usa interfaces internas de Android desde el proceso shell y puede requerir adaptación en otras ROM; se ha probado en el Mi 9T con Android 16, usuario principal.
+### Conexión ADB alternativa
+
+Sigue disponible `python3 tools/start-transparent-bar.py` desde un ordenador con ADB autorizado, sin necesitar Shizuku. La interfaz indica si la conexión activa procede de Shizuku o ADB. La conexión ADB debe reiniciarse tras reiniciar o terminar/reinstalar la app. Su proveedor exige el permiso de sistema DUMP y el UID shell. Ninguna de las dos vías concede permisos con `pm grant`.
 
 ## Dos diseños
 
@@ -50,6 +63,10 @@ En **Aspecto clásico → Temas** se elige el color de los botones activos y del
 | Ruby | Rojo · `#E94B4B` |
 
 ## Uso del panel
+
+- Dos o más avisos de la misma aplicación se colapsan en una única cabecera con nombre, contador y título del aviso más reciente. Tócala para desplegar o contraer los avisos individuales. Los grupos conservan su apertura mientras llegan actualizaciones en esa cortina; al abrir una nueva cortina empiezan colapsados. Las aplicaciones de perfiles distintos se mantienen separadas. Un único aviso conserva su fila habitual.
+- Cada aviso desplegado conserva apertura, acciones, respuesta y descarte individuales. Deslizar la cabecera descarta el grupo solo cuando todos sus avisos son descartables; si incluye uno permanente, hay que desplegarlo y descartar los permitidos individualmente. El reproductor multimedia se mantiene como primer bloque independiente.
+- Con transparencia activada y recorte superior de cámara/notch, la franja de estado adopta el gris de los botones (`#202020`) solo mientras la cortina está desplegada. Conserva los indicadores Xperia y recupera la transparencia al cerrarla.
 
 - El reproductor multimedia aparece siempre como primera notificación, incluso si llegan avisos más recientes. Su bloque reproduce la referencia `docs/referencia-media-xperia.jpg`: carátula cuadrada a la izquierda, artista y canción, icono de la aplicación y una fila con estrella, anterior, reproducir/pausar y siguiente en círculos blancos. Conserva el fondo negro solicitado.
 - Las acciones se envían a la MediaSession real y la interfaz se actualiza mediante callbacks, sin sondeo. Se evita duplicar la notificación original del mismo reproductor. Con varias sesiones se prioriza la que está reproduciendo; una sesión pausada puede seguir visible mientras la aplicación la mantenga activa. Tocar la carátula o los datos abre el reproductor si publica una acción para ello.
@@ -77,7 +94,7 @@ export ANDROID_HOME=/ruta/al/Android/Sdk
 # Alternativa: sdk.dir=/ruta/al/Android/Sdk en local.properties
 ./gradlew :app:assembleRelease :app:lintRelease
 mkdir -p dist
-cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.11.apk
+cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.14.apk
 ```
 
 Gradle Wrapper 9.3.1 y Android Gradle Plugin 9.1.1, con Kotlin integrado en AGP. Android Studio puede importar la carpeta raíz. Para distribuir actualizaciones a terceros, configura una clave privada de producción y conserva esa misma clave en versiones posteriores; la configuración actual usa `signingConfigs.debug` de forma explícita.
