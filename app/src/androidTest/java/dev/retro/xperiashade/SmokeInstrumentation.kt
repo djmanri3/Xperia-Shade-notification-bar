@@ -264,11 +264,11 @@ class SmokeInstrumentation : Instrumentation() {
             onMain { check(!panelActivity.isFinishing) }; count++
             // Attached rows: a swipe must cancel child clicks, await system acknowledgement,
             // and preserve permanent notifications. All fixtures belong to this test app.
-            var dismissals=0; var taps=0
+            var dismissals=0; var taps=0; var expansions=0
             lateinit var swipeRow: SwipeNotificationLayout
             fun mountRow(clearable: Boolean, accepted: Boolean=true) {
                 onMain {
-                    swipeRow=SwipeNotificationLayout(panelActivity,clearable,{ dismissals++; accepted },{true})
+                    swipeRow=SwipeNotificationLayout(panelActivity,clearable,{ dismissals++; accepted },{true },{ expansions++ })
                     swipeRow.addView(android.widget.Button(panelActivity).apply {
                         text="Synthetic notification"; setOnClickListener { taps++ }
                     },android.widget.LinearLayout.LayoutParams(-1,180))
@@ -296,6 +296,31 @@ class SmokeInstrumentation : Instrumentation() {
                 }
                 Thread.sleep(350); waitForIdleSync()
             }
+            /** Two fingers land and slide together by `shift` pixels; below slop it must not fire. */
+            fun multiRowGesture(shift: Float) {
+                onMain {
+                    val parent=swipeRow.parent as View
+                    val t=android.os.SystemClock.uptimeMillis()
+                    val props=arrayOf(MotionEvent.PointerProperties(),MotionEvent.PointerProperties())
+                    props[0].apply { id=0; toolType=MotionEvent.TOOL_TYPE_FINGER }
+                    props[1].apply { id=1; toolType=MotionEvent.TOOL_TYPE_FINGER }
+                    val coords=arrayOf(MotionEvent.PointerCoords(),MotionEvent.PointerCoords())
+                    fun send(a: Int,x0: Float,y0: Float,x1: Float,y1: Float,ms: Long) {
+                        coords[0].apply { x=x0; y=y0; pressure=1f }
+                        coords[1].apply { x=x1; y=y1; pressure=1f }
+                        val e=MotionEvent.obtain(t,t+ms,a,2,props,coords,0,0,1f,1f,0,0,0,0)
+                        parent.dispatchTouchEvent(e); e.recycle()
+                    }
+                    // Pointer index bits are required: without them the framework reads
+                    // every pointer event as pointer 0 and strips the second finger.
+                    send(MotionEvent.ACTION_DOWN,100f,60f,260f,60f,0)
+                    send(MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),100f,60f,260f,60f,40)
+                    send(MotionEvent.ACTION_MOVE,100f-shift,60f,260f-shift,60f,120)
+                    send(MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),100f-shift,60f,260f-shift,60f,200)
+                    send(MotionEvent.ACTION_UP,100f-shift,60f,260f-shift,60f,240)
+                }
+                Thread.sleep(150); waitForIdleSync()
+            }
             fun awaitUi(condition: () -> Boolean): Boolean {
                 repeat(40) {
                     var ready=false; onMain { ready=condition() }
@@ -316,6 +341,12 @@ class SmokeInstrumentation : Instrumentation() {
             check(dismissals==2) { "Cancelled swipe dismissed a notification" }; count++
             mountRow(true,false); rowGesture(900f)
             check(awaitUi { swipeRow.alpha==1f && swipeRow.translationX==0f }) { "Rejected cancellation left a hidden row" }; count++
+            mountRow(true); multiRowGesture(2f)
+            onMain { check(expansions==0 && dismissals==3) { "A tiny two-finger move must not expand or dismiss: expansions=$expansions dismissals=$dismissals taps=$taps" } }; count++
+            multiRowGesture(60f)
+            onMain { check(expansions==1 && dismissals==3 && taps==1) { "Two-finger gesture must expand exactly once: expansions=$expansions dismissals=$dismissals taps=$taps" } }; count++
+            rowGesture(900f)
+            check(expansions==1 && dismissals==4) { "One-finger swipe must still dismiss after expanding: expansions=$expansions dismissals=$dismissals" }; count++
             val first=RemoteInput.Builder("message").setLabel("Mensaje").build()
             val second=RemoteInput.Builder("other").setLabel("Otro campo").build()
             val fill=NotificationReply.intent(arrayOf(first,second),mapOf("message" to "prueba local", "other" to "segundo"))

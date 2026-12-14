@@ -270,8 +270,11 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         })
     }
     private fun notification(sbn: StatusBarNotification): View {
-        val c=context; val n=sbn.notification; val row=SwipeNotificationLayout(c,sbn.isClearable,
-            { NotificationBridge.instance?.dismiss(sbn)==true }, { !Notifications.entries.containsKey(sbn.key) }).apply { setBackgroundColor(Color.BLACK) }
+        val c=context; val n=sbn.notification
+        var detail: View?=null
+        val row=SwipeNotificationLayout(c,sbn.isClearable,
+            { NotificationBridge.instance?.dismiss(sbn)==true }, { !Notifications.entries.containsKey(sbn.key) },
+            { val d=detail; if(d!=null) d.visibility=if(d.visibility==View.VISIBLE) View.GONE else View.VISIBLE }).apply { setBackgroundColor(Color.BLACK) }
         val main=object: LinearLayout(c) { override fun performClick(): Boolean { super.performClick(); return true } }.apply {
             gravity=Gravity.CENTER_VERTICAL; minimumHeight=Style.dp(c,64)
             setPadding(Style.dp(c,14),Style.dp(c,8),Style.dp(c,4),Style.dp(c,8)); isFocusable=true
@@ -298,7 +301,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         if(actions.isNotEmpty() || sbn.isClearable) {
             val expand=Style.button(c,"⋯").apply { contentDescription="Acciones y detalles de $title"; setBackgroundColor(Color.TRANSPARENT); minimumHeight=0; minHeight=0; setPadding(0,0,0,0) }
             main.addView(expand,LayoutParams(Style.dp(c,48),Style.dp(c,48)))
-            val detail=LinearLayout(c).apply { orientation=VERTICAL; visibility=View.GONE; setPadding(Style.dp(c,14),0,Style.dp(c,8),Style.dp(c,4)) }
+            detail=LinearLayout(c).apply { orientation=VERTICAL; visibility=View.GONE; setPadding(Style.dp(c,14),0,Style.dp(c,8),Style.dp(c,4)) }
             val full=n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.take(8000)
             if(!full.isNullOrBlank()) detail.addView(Style.text(c,full,14f))
             val actionLine=LinearLayout(c).apply { orientation=HORIZONTAL }

@@ -70,6 +70,15 @@ class Prefs(c: Context) {
     var opacity: Int
         get() = data.getInt("opacity", 88)
         set(v) { data.edit().putInt("opacity", v).apply() }
+    var transparent: Boolean
+        get() = data.getBoolean("transparent", false)
+        set(v) { data.edit().putBoolean("transparent", v).apply() }
+    var transparentBg: Int
+        get() = data.getInt("transparentBg", 0xff1a1c1d.toInt())
+        set(v) { data.edit().putInt("transparentBg", v).apply() }
+    var hideStatusBar: Boolean
+        get() = data.getBoolean("hideStatusBar", false)
+        set(v) { data.edit().putBoolean("hideStatusBar", v).apply() }
     var side: Int
         get() = data.getInt("side", 0)
         set(v) { data.edit().putInt("side", v).apply() }

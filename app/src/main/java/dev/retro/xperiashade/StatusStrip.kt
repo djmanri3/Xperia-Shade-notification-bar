@@ -36,6 +36,15 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         }
     }
     fun transparent(enabled: Boolean) { setBackgroundColor(if(enabled) Color.TRANSPARENT else Color.BLACK) }
+    fun applyBackground() {
+        val prefs=Prefs(context)
+        when {
+            prefs.transparent || prefs.hideStatusBar -> setBackgroundColor(Color.TRANSPARENT)
+            !prefs.transparentBar -> setBackgroundColor(prefs.transparentBg)
+            // With transparentBar, ShadeService.transparent() decides between black
+            // and real transparency depending on the Shizuku connection.
+        }
+    }
     fun refresh() {
         if(!showIndicators) {
             contentDescription="Zona Xperia sin iconos. Desliza hacia abajo para abrir las notificaciones"
@@ -65,6 +74,7 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         val d = resources.displayMetrics.density
         val size=min(18*d,(height-6*d).coerceAtLeast(2*d))
         val top=(height-size)/2
+        applyBackground()
         p.typeface = typeface; p.textSize=min(13*d,size); p.color=Color.WHITE; p.style=Paint.Style.FILL
         val baseline = height/2f - (p.ascent()+p.descent())/2
         var x=width-safeRight-5*d
