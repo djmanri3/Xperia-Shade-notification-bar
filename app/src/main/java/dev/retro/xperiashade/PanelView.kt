@@ -30,7 +30,16 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
     private var updateQueued = false
     private var renderedSignature: String? = null
     private val expandedGroups=mutableSetOf<NotificationGroupKey>()
-    private val render = Runnable { updateQueued = false; if (isAttachedToWindow) renderNotifications() }
+    private val openDetails=mutableSetOf<String>()
+    private var touchActive=false
+    private val render: Runnable = Runnable {
+        if(!isAttachedToWindow) { updateQueued=false; return@Runnable }
+        // Rebuilding detaches every row mid-gesture and silently drops in-flight taps.
+        // Keep the queue open and retry until the current touch has finished.
+        if(touchActive) { handler.postDelayed(render,80); return@Runnable }
+        updateQueued=false
+        renderNotifications()
+    }
     private val dismissAll: Button
     private val lock = c.getSystemService(KeyguardManager::class.java)
     private lateinit var notificationScroll: ScrollView
@@ -142,11 +151,13 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
     }
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if(event.actionMasked==MotionEvent.ACTION_DOWN) {
+            touchActive=true
             velocity?.recycle(); velocity=VelocityTracker.obtain()
         }
         velocity?.addMovement(event)
         val handled=super.dispatchTouchEvent(event)
         if(event.actionMasked==MotionEvent.ACTION_UP || event.actionMasked==MotionEvent.ACTION_CANCEL) {
+            touchActive=false
             velocity?.recycle(); velocity=null
         }
         return handled
@@ -201,12 +212,12 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
     }
     fun toggleBrightness() { brightness.visibility=if(brightness.visibility==View.VISIBLE) View.GONE else View.VISIBLE }
     override fun onAttachedToWindow() {
-        super.onAttachedToWindow(); Events.add(observer); refresh()
+        super.onAttachedToWindow(); touchActive=false; Events.add(observer); refresh()
         if(Build.VERSION.SDK_INT>=33) backRegistration=BackRegistration(this,close)
     }
     override fun onDetachedFromWindow() {
         if(Build.VERSION.SDK_INT>=33) { (backRegistration as? BackRegistration)?.remove(); backRegistration=null }
-        Events.remove(observer); handler.removeCallbacksAndMessages(null); updateQueued=false; super.onDetachedFromWindow()
+        Events.remove(observer); handler.removeCallbacksAndMessages(null); updateQueued=false; touchActive=false; super.onDetachedFromWindow()
         velocity?.recycle(); velocity=null
     }
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -234,6 +245,8 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         val signature="${preview}:${Notifications.connected}:${lock.isKeyguardLocked}:${MediaSessions.revision}:" + Notifications.visible().joinToString { "${it.key}:${it.postTime}:${it.notification.hashCode()}" }
         if(signature==renderedSignature) return
         renderedSignature=signature
+        // Only currently-visible notifications can have an open detail; drop stale keys.
+        openDetails.retainAll(Notifications.visible().map { it.key }.toSet())
         val scrollY=(list.parent as? ScrollView)?.scrollY ?: 0
         list.removeAllViews()
         if(lock.isKeyguardLocked && !preview) { empty("Desbloquea el dispositivo para ver las notificaciones"); return }
@@ -272,9 +285,17 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
     private fun notification(sbn: StatusBarNotification): View {
         val c=context; val n=sbn.notification
         var detail: View?=null
+        // openDetails is the source of truth, so a rebuild restores an open detail instead
+        // of discarding it (which would undo the tap that opened it).
+        fun toggleDetail() {
+            val d=detail ?: return
+            val show=d.visibility!=View.VISIBLE
+            d.visibility=if(show) View.VISIBLE else View.GONE
+            if(show) openDetails.add(sbn.key) else openDetails.remove(sbn.key)
+        }
         val row=SwipeNotificationLayout(c,sbn.isClearable,
             { NotificationBridge.instance?.dismiss(sbn)==true }, { !Notifications.entries.containsKey(sbn.key) },
-            { val d=detail; if(d!=null) d.visibility=if(d.visibility==View.VISIBLE) View.GONE else View.VISIBLE }).apply { setBackgroundColor(Color.BLACK) }
+            { toggleDetail() }).apply { setBackgroundColor(Color.BLACK) }
         val main=object: LinearLayout(c) { override fun performClick(): Boolean { super.performClick(); return true } }.apply {
             gravity=Gravity.CENTER_VERTICAL; minimumHeight=Style.dp(c,64)
             setPadding(Style.dp(c,14),Style.dp(c,8),Style.dp(c,4),Style.dp(c,8)); isFocusable=true
@@ -302,6 +323,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             val expand=Style.button(c,"⋯").apply { contentDescription="Acciones y detalles de $title"; setBackgroundColor(Color.TRANSPARENT); minimumHeight=0; minHeight=0; setPadding(0,0,0,0) }
             main.addView(expand,LayoutParams(Style.dp(c,48),Style.dp(c,48)))
             detail=LinearLayout(c).apply { orientation=VERTICAL; visibility=View.GONE; setPadding(Style.dp(c,14),0,Style.dp(c,8),Style.dp(c,4)) }
+            if(sbn.key in openDetails) detail.visibility=View.VISIBLE
             val full=n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.take(8000)
             if(!full.isNullOrBlank()) detail.addView(Style.text(c,full,14f))
             val actionLine=LinearLayout(c).apply { orientation=HORIZONTAL }
@@ -316,7 +338,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             detail.addView(HorizontalScrollView(c).apply { addView(actionLine) })
             if(sbn.isClearable) detail.addView(Style.button(c,"Descartar") { NotificationBridge.instance?.dismiss(sbn) })
             row.addView(detail)
-            expand.setOnClickListener { detail.visibility=if(detail.visibility==View.GONE) View.VISIBLE else View.GONE }
+            expand.setOnClickListener { toggleDetail() }
         }
         row.addView(Style.line(c,0xff303030.toInt()))
         return row
