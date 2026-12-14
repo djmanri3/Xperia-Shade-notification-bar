@@ -1,6 +1,13 @@
 # Validación de la entrega
 
-14 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.15.apk`, versión 1.0.15, paquete `dev.retro.xperiashade`.
+14 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.16.apk`, versión 1.0.16, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.16
+
+- Cuatro indicadores nuevos en la franja de estado, solo mientras están activos y sin permisos adicionales: modo avión, silencio, vibración y GPS (proveedor habilitado), además del ahorro de batería. Se leen con `Settings.Global`, `AudioManager`, `LocationManager.isProviderEnabled` y `PowerManager.isPowerSaveMode`. El receptor se amplía con `MODE_CHANGED_ACTION` y `android.os.action.POWER_SAVE_MODE_CHANGED` (mejor esfuerzo: algunas ROM no lo publican; el estado se corrige en la siguiente actualización).
+- Pantalla completa: la barra Xperia se oculta cuando una app inmersiva oculta la barra del sistema y un deslizamiento descendente la vuelve a mostrar sin abrir el panel. La detección usa una ventana sonda de 1 × 1 px intocable que solo ajusta los insets de la barra de estado y observa `WindowInsets.isVisible`; funciona igual sobre la barra nativa y en el modo de accesibilidad. Se restablece al apagar/bloquear la pantalla o al cambiar el estado de las barras.
+- Glifos nuevos (`airplane`, `silent`, `vibrate`, `gps`, `batterySaver`) en `StatusGlyphs.kt`, contenidos en la vista de 20 × 20 sin tocar los bordes. La prueba de dispositivo amplía el bucle de iconos a ocho tipos y comprueba los bordes de cada uno.
+- Build debug, androidTest, release y Lint completados. **Pendiente de verificación física**: la ejecución de la suite en dispositivo y la comprobación visual del modo inmersivo no se han realizado en esta entrega.
 
 ## Actualización 1.0.15
 

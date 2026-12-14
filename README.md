@@ -71,7 +71,8 @@ En **Aspecto clásico → Temas** se elige el color de los botones activos y del
 - El reproductor multimedia aparece siempre como primera notificación, incluso si llegan avisos más recientes. Su bloque reproduce la referencia `docs/referencia-media-xperia.jpg`: carátula cuadrada a la izquierda, artista y canción, icono de la aplicación y una fila con estrella, anterior, reproducir/pausar y siguiente en círculos blancos. Conserva el fondo negro solicitado.
 - Las acciones se envían a la MediaSession real y la interfaz se actualiza mediante callbacks, sin sondeo. Se evita duplicar la notificación original del mismo reproductor. Con varias sesiones se prioriza la que está reproduciendo; una sesión pausada puede seguir visible mientras la aplicación la mantenga activa. Tocar la carátula o los datos abre el reproductor si publica una acción para ello.
 - La estrella envía valoración de corazón/pulgar, una acción de favorito personalizada o una acción de la notificación cuando el reproductor la publica. Si no ofrece ninguna, queda desactivada; no se inventan favoritos locales. Los controles que el reproductor no admite también se desactivan. La carátula usa los bitmaps o el icono grande entregados por el reproductor; si no existen, aparece un marcador neutro.
-- La barra muestra el porcentaje real de batería a la izquierda de su icono, Wi-Fi completo, Bluetooth cuando está encendido y tiene permiso, y cuatro barras de cobertura móvil independientes de la conexión Wi-Fi. La intensidad proviene de `TelephonyCallback` para la suscripción predeterminada. Se muestran barras vacías y una cruz si no hay servicio o Android no entrega el dato; no se inventa una intensidad. No se piden permisos de ubicación ni identificadores del teléfono.
+- La barra muestra el porcentaje real de batería a la izquierda de su icono, Wi-Fi completo, Bluetooth cuando está encendido y tiene permiso, y cuatro barras de cobertura móvil independientes de la conexión Wi-Fi. La intensidad proviene de `TelephonyCallback` para la suscripción predeterminada. Se muestran barras vacías y una cruz si no hay servicio o Android no entrega el dato; no se inventa una intensidad. No se piden permisos de ubicación ni identificadores del teléfono. Además aparecen, solo mientras estén activos, cuatro indicadores nuevos sin permisos adicionales: modo avión, silencio, vibración y GPS, junto con el ahorro de batería.
+- Si una aplicación se muestra a pantalla completa y Android oculta la barra del sistema, la barra Xperia se oculta con ella. Un deslizamiento hacia abajo en su zona la vuelve a mostrar sin abrir el panel; el gesto siguiente abre la cortina. Al bloquear, apagar la pantalla o salir del modo inmersivo el estado se restablece.
 - Toca Wi-Fi para abrir su interruptor en el panel del sistema; mantén pulsado para abrir sus ajustes completos. Android 10+ impide cambiar silenciosamente Wi-Fi a apps modernas.
 - Toca Bluetooth para alternarlo directamente en Android 12. En Android 13+ se solicita el cambio mediante la confirmación del sistema; si el fabricante no ofrece la confirmación de apagado, se abren los ajustes. Mantener pulsado abre siempre sus ajustes completos. La app no confirma los diálogos por el usuario.
 - Desliza hacia abajo desde la barra Xperia para abrirlo. Un toque, una pulsación mantenida o un desplazamiento horizontal no abren la cortina. El atajo de accesibilidad y el botón de configuración siguen disponibles como accesos alternativos explícitos.
@@ -94,7 +95,7 @@ export ANDROID_HOME=/ruta/al/Android/Sdk
 # Alternativa: sdk.dir=/ruta/al/Android/Sdk en local.properties
 ./gradlew :app:assembleRelease :app:lintRelease
 mkdir -p dist
-cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.15.apk
+cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.16.apk
 ```
 
 Gradle Wrapper 9.3.1 y Android Gradle Plugin 9.1.1, con Kotlin integrado en AGP. Android Studio puede importar la carpeta raíz. Para distribuir actualizaciones a terceros, configura una clave privada de producción y conserva esa misma clave en versiones posteriores; la configuración actual usa `signingConfigs.debug` de forma explícita.
@@ -104,7 +105,7 @@ Gradle Wrapper 9.3.1 y Android Gradle Plugin 9.1.1, con Kotlin integrado en AGP.
 ./tools/device-test.sh
 ```
 
-Las pruebas de dispositivo verifican ambos diseños en cuatro tamaños/orientaciones, dibujo de los diez iconos, filtros y orden de notificaciones, apertura de las dos actividades y ejecución de `PendingIntent`. Si el usuario ya concedió acceso al listener, también verifican entrega y descarte por Android de una notificación sintética de `com.android.shell`. No conceden accesos sensibles ni modifican ajustes globales.
+Las pruebas de dispositivo verifican ambos diseños en cuatro tamaños/orientaciones, dibujo de los diez iconos y de los ocho indicadores de estado (los tres clásicos más modo avión, silencio, vibración, GPS y ahorro de batería), filtros y orden de notificaciones, apertura de las dos actividades y ejecución de `PendingIntent`. Si el usuario ya concedió acceso al listener, también verifican entrega y descarte por Android de una notificación sintética de `com.android.shell`. No conceden accesos sensibles ni modifican ajustes globales.
 
 Consulta [las limitaciones](docs/LIMITACIONES.md), [las referencias](docs/REFERENCIAS.md) y [la validación realizada](docs/VALIDACION.md).
 
@@ -112,6 +113,6 @@ Consulta [las limitaciones](docs/LIMITACIONES.md), [las referencias](docs/REFERE
 
 No se declara permiso de Internet. No hay publicidad, analítica, registro del contenido ni base de datos. El listener mantiene las notificaciones activas en memoria y las elimina al desconectarse. Se excluyen preferencias y archivos de las copias de seguridad y transferencias.
 
-El servicio de superposición es `foregroundServiceType=specialUse`, iniciado por una acción visible del usuario; no mantiene wakelocks, alarmas ni sondeos. Usa broadcasts, callbacks de conectividad y observadores de ajustes. Los cambios se agrupan antes de repintar; el reloj se actualiza al minuto; la lista solo se reconstruye cuando cambia su contenido. Al apagar o bloquear la pantalla se retira el panel y se oculta la barra.
+El servicio de superposición es `foregroundServiceType=specialUse`, iniciado por una acción visible del usuario; no mantiene wakelocks, alarmas ni sondeos. Usa broadcasts, callbacks de conectividad y observadores de ajustes. Los cambios se agrupan antes de repintar; el reloj se actualiza al minuto; la lista solo se reconstruye cuando cambia su contenido. Al apagar o bloquear la pantalla se retira el panel y se oculta la barra. La detección de pantalla completa usa una sonda de 1 × 1 px que solo observa si los insets de la barra del sistema están visibles; no lee ventanas ajenas ni modifica ajustes del sistema.
 
 Recreación independiente, sin afiliación con Sony. Las marcas pertenecen a sus titulares. La fidelidad es una recreación visual y funcional, no una copia binaria del SystemUI original.

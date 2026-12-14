@@ -2,9 +2,13 @@ package dev.retro.xperiashade
 
 import android.content.*
 import android.graphics.*
+import android.location.LocationManager
+import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import android.os.PowerManager
+import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.View
 import kotlin.math.min
@@ -23,6 +27,10 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
     private var generation: String?=null
     private var wifiEnabled=false
     private var bluetoothEnabled=false
+    private var airplane=false
+    private var ringerMode=AudioManager.RINGER_MODE_NORMAL
+    private var gpsEnabled=false
+    private var batterySaver=false
     private val path=Path()
     private var icons = emptyList<Drawable>()
     private val typeface = Style.font(c)
@@ -58,6 +66,11 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         generation=if(transport==2) MobileSignal.generation() else null
         wifiEnabled=QuickSettings.active(context,Tile.WIFI)
         bluetoothEnabled=QuickSettings.active(context,Tile.BLUETOOTH)
+        // All four states are readable without any extra permission, matching the app's policy.
+        airplane=try { Settings.Global.getInt(context.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)!=0 } catch (_: Exception) { false }
+        ringerMode=context.getSystemService(AudioManager::class.java).ringerMode
+        gpsEnabled=try { context.getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER) } catch (_: Exception) { false }
+        batterySaver=context.getSystemService(PowerManager::class.java).isPowerSaveMode
         icons=Notifications.visible().take(5).mapNotNull { n ->
             try { n.notification.smallIcon?.loadDrawable(context)?.mutate()?.apply { setTint(Color.WHITE) } } catch (_: Exception) { null }
         }
@@ -68,7 +81,17 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         percentage="$battery%"
         val signal=if(MobileSignal.inService==false) "sin servicio" else MobileSignal.level?.let { "$it de 4" } ?: "no disponible"
         val red=generation?.let { ", red móvil $it" } ?: ""
-        contentDescription = "Barra Xperia, batería $battery por ciento, Wi-Fi ${if(wifiEnabled) "encendido" else "apagado"}, Bluetooth ${if(bluetoothEnabled) "encendido" else "apagado"}, cobertura $signal$red. Desliza hacia abajo para abrir el panel"
+        val extras=buildList<String> {
+            if(airplane) add("modo avión activo")
+            when(ringerMode) {
+                AudioManager.RINGER_MODE_SILENT -> add("silencio activo")
+                AudioManager.RINGER_MODE_VIBRATE -> add("vibración activa")
+            }
+            if(gpsEnabled) add("GPS activo")
+            if(batterySaver) add("ahorro de batería activo")
+        }.joinToString(", ")
+        val suffix=if(extras.isEmpty()) "" else ", $extras"
+        contentDescription = "Barra Xperia, batería $battery por ciento, Wi-Fi ${if(wifiEnabled) "encendido" else "apagado"}, Bluetooth ${if(bluetoothEnabled) "encendido" else "apagado"}, cobertura $signal$red$suffix. Desliza hacia abajo para abrir el panel"
         invalidate()
     }
     override fun onDraw(canvas: Canvas) {
@@ -109,9 +132,23 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
                 0 -> StatusGlyphs.cellular(canvas,p,MobileSignal.level,MobileSignal.inService)
                 1 -> StatusGlyphs.wifi(canvas,p,path)
                 2 -> StatusGlyphs.bluetooth(canvas,p,path)
+                3 -> StatusGlyphs.airplane(canvas,p,path)
+                4 -> StatusGlyphs.silent(canvas,p,path)
+                5 -> StatusGlyphs.vibrate(canvas,p,path)
+                6 -> StatusGlyphs.gps(canvas,p,path)
+                7 -> StatusGlyphs.batterySaver(canvas,p,path)
             }
+            p.color=Color.WHITE
             canvas.restore()
         }
+        // Active states only, right after the percentage and before the connectivity icons.
+        if(airplane) symbol(3)
+        when(ringerMode) {
+            AudioManager.RINGER_MODE_SILENT -> symbol(4)
+            AudioManager.RINGER_MODE_VIBRATE -> symbol(5)
+        }
+        if(gpsEnabled) symbol(6)
+        if(batterySaver) symbol(7)
         if(MobileSignal.supported) {
             symbol(0)
             // Xperia-style generation label right beside the signal bars, only while on mobile data.

@@ -150,7 +150,7 @@ class SmokeInstrumentation : Instrumentation() {
                 for(y in 0 until mask.height) for(x in 0 until mask.width)
                     check(mask.getPixel(x,y)==Color.BLACK) { "Hidden strip exposes pixels or draws indicators" }
                 mask.recycle(); count++
-                for(kind in 0..2) {
+                for(kind in 0..7) {
                     val b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888)
                     val canvas=Canvas(b); canvas.scale(4f,4f)
                     val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.WHITE }
@@ -158,10 +158,16 @@ class SmokeInstrumentation : Instrumentation() {
                         0 -> StatusGlyphs.wifi(canvas,paint,Path())
                         1 -> StatusGlyphs.bluetooth(canvas,paint,Path())
                         2 -> StatusGlyphs.cellular(canvas,paint,4,true)
+                        3 -> StatusGlyphs.airplane(canvas,paint,Path())
+                        4 -> StatusGlyphs.silent(canvas,paint,Path())
+                        5 -> StatusGlyphs.vibrate(canvas,paint,Path())
+                        6 -> StatusGlyphs.gps(canvas,paint,Path())
+                        7 -> StatusGlyphs.batterySaver(canvas,paint,Path())
                     }
                     for(i in 0..79) check(Color.alpha(b.getPixel(i,0))==0 && Color.alpha(b.getPixel(i,79))==0 &&
                         Color.alpha(b.getPixel(0,i))==0 && Color.alpha(b.getPixel(79,i))==0) { "Status icon $kind touches its viewport edge" }
                     if(kind==0) check(Color.alpha(b.getPixel(40,66))>0) { "Wi-Fi dot missing" }
+                    if(kind==2) check(Color.alpha(b.getPixel(13,60))>0) { "Cellular bar missing" }
                     b.recycle(); count++
                 }
                 // Generation labels are pure NETWORK_TYPE_* mappings; unknown or Wi-Fi types stay unlabeled.

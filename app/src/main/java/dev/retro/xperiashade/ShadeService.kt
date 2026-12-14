@@ -30,23 +30,42 @@ class ShadeService : Service() {
     private val handler=Handler(Looper.getMainLooper())
     private var screenOn=true
     private var previewVisible=false
+    private var immersive=false
+    private var immersiveRevealed=false
+    private var insetProbe: View?=null
     private lateinit var cellularMonitor: CellularMonitor
     var coveringSystemBar=false
         private set
     private fun canOverlay()=Settings.canDrawOverlays(this) || (Prefs(this).overSystem && PanelAccessibilityService.instance!=null)
     private fun syncTransparency() {
-        val visible=strip?.visibility==View.VISIBLE && screenOn && !locked() && !previewVisible
+        val visible=strip?.visibility==View.VISIBLE && strip?.alpha!=0f && screenOn && !locked() && !previewVisible
         val requested=Prefs(this).transparentBar && coveringSystemBar && visible
         val applied=AdbStatusBar.setHidden(requested)
         strip?.transparent(requested && applied && AdbStatusBar.hidden)
+    }
+    /** Single source of truth for the strip state: lock/preview/screen-off hide it entirely;
+     * immersive mode hides it visually but keeps it touchable so a swipe can reveal it again. */
+    private fun updateStripState() {
+        val strip=this.strip ?: return
+        val hiddenBySystem=locked() || !screenOn || previewVisible
+        strip.visibility=if(hiddenBySystem) View.GONE else View.VISIBLE
+        strip.alpha=if(!hiddenBySystem && immersive && !immersiveRevealed) 0f else 1f
+        syncTransparency()
+    }
+    /** Called by the inset probe whenever the system status bar visibility changes. */
+    private fun systemBarsVisible(visible: Boolean) {
+        if(immersive==!visible) return
+        immersive=!visible
+        immersiveRevealed=false
+        updateStripState()
     }
     private val event: () -> Unit = { if(screenOn) { strip?.refresh(); panelHeader?.refresh(); syncTransparency() } }
     private val receiver=object: BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when(i.action) {
-                Intent.ACTION_SCREEN_OFF -> { screenOn=false; closePanel(false); strip?.visibility=View.GONE }
+                Intent.ACTION_SCREEN_OFF -> { screenOn=false; immersiveRevealed=false; closePanel(false); updateStripState() }
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
-                    screenOn=true; strip?.visibility=if(locked() || previewVisible) View.GONE else View.VISIBLE; strip?.refresh()
+                    screenOn=true; updateStripState(); strip?.refresh()
                 }
                 else -> { if(screenOn) { strip?.refresh(); Events.changed() } }
             }
@@ -79,6 +98,9 @@ class ShadeService : Service() {
             addAction(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION); addAction(android.net.wifi.WifiManager.WIFI_STATE_CHANGED_ACTION)
             addAction(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED); addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED)
             addAction(android.location.LocationManager.MODE_CHANGED_ACTION)
+            // Best effort: some ROMs do not publish this action; the state still corrects itself
+            // on the next refresh (minute tick, screen events, connectivity changes).
+            addAction("android.os.action.POWER_SAVE_MODE_CHANGED")
         })
         for(key in listOf(Settings.System.ACCELEROMETER_ROTATION,Settings.System.SCREEN_BRIGHTNESS_MODE))
             contentResolver.registerContentObserver(Settings.System.getUriFor(key),false,settingsObserver)
@@ -105,7 +127,9 @@ class ShadeService : Service() {
     }
     fun rebuild() {
         AdbStatusBar.setHidden(false)
+        immersiveRevealed=false
         closePanel(false)
+        insetProbe?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; insetProbe=null
         strip?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; strip=null
         if(!canOverlay()) { stopSelf(); return }
         val prefs=Prefs(this)
@@ -132,7 +156,13 @@ class ShadeService : Service() {
             val dx=kotlin.math.abs(e.rawX-downX)
             val dy=e.rawY-downY
             if(dx>threshold && dx>kotlin.math.abs(dy)) eligible=false
-            if(eligible && !opened && dy>threshold && dy>dx) { opened=true; openPanel() }
+            if(eligible && !opened && dy>threshold && dy>dx) {
+                opened=true
+                val current=strip
+                // A fullscreen app hides the strip; the same downward swipe reveals it again.
+                if(current!=null && current.alpha==0f) { immersiveRevealed=true; updateStripState() }
+                else openPanel()
+            }
         }
         bar.setOnTouchListener { _, e ->
             when(e.actionMasked) {
@@ -144,13 +174,29 @@ class ShadeService : Service() {
             }
         }
         bar.isClickable=false; bar.isFocusable=true
-        try { wm.addView(bar,lp); bar.refresh(); bar.visibility=if(locked() || !screenOn || previewVisible) View.GONE else View.VISIBLE; syncTransparency() }
+        try { wm.addView(bar,lp); bar.refresh(); updateStripState() }
         catch (_: RuntimeException) { Style.toast(this,"No se pudo mostrar la barra. Revisa el permiso de superposición."); stopSelf() }
+        // 1 × 1 px probe that fits only the status-bar insets. Its visibility flag is the
+        // reliable signal that a fullscreen (immersive) app hid the system bars; the window
+        // is untouchable and draws nothing, so it never interferes with the user.
+        val probe=object: View(this) {
+            override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+                systemBarsVisible(insets.isVisible(WindowInsets.Type.statusBars()))
+                return insets
+            }
+        }
+        val plp=WindowManager.LayoutParams(1,1,
+            if(coveringSystemBar) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT).apply {
+            gravity=Gravity.TOP or Gravity.START
+            setFitInsetsTypes(WindowInsets.Type.statusBars())
+        }
+        try { wm.addView(probe,plp); insetProbe=probe } catch (_: RuntimeException) { }
     }
     fun setPreviewVisible(visible: Boolean) {
         previewVisible=visible
-        strip?.visibility=if(visible || locked() || !screenOn) View.GONE else View.VISIBLE
-        syncTransparency()
+        updateStripState()
     }
     fun openPanel(animate: Boolean=true) {
         if(panel!=null || locked() || !canOverlay()) return
@@ -240,6 +286,7 @@ class ShadeService : Service() {
         AdbStatusBar.setHidden(false)
         if(::cellularMonitor.isInitialized) cellularMonitor.stop()
         handler.removeCallbacksAndMessages(null); closePanel(false)
+        insetProbe?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; insetProbe=null
         strip?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; strip=null
         Events.remove(event); contentResolver.unregisterContentObserver(settingsObserver)
         unregisterReceiver(receiver)
