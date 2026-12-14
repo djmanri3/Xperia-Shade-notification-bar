@@ -1,6 +1,14 @@
 # Validación de la entrega
 
-6 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.14.apk`, versión 1.0.14, paquete `dev.retro.xperiashade`.
+14 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.15.apk`, versión 1.0.15, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.15
+
+- Gesto de dos dedos sobre una notificación de la cortina muestra u oculta su vista de detalles (texto completo, acciones y descarte) sin descartarla; cancela cualquier descarte de un dedo en curso. Los eventos multitáctiles llevan el índice de puntero para que el framework no retire el segundo dedo.
+- Barra Xperia configurable: fondo transparente con selector de color en Temas y opción de extender la máscara bajo la barra del sistema y ocultar sus iconos.
+- Franja de estado: etiqueta 2G/3G/4G/5G junto al icono de cobertura cuando los datos móviles son el transporte activo. `CellularMonitor` registra `TelephonyCallback.DataConnectionStateListener` con registro por niveles (degrada con elegancia si el fabricante lo restringe) y `generationOf()` mapea el valor `NETWORK_TYPE_*` por nombre; solo se dibuja con transporte celular, y el orden Wi-Fi-primero la oculta en Wi-Fi. No se solicita `READ_PHONE_STATE`: el callback no necesita datos sensibles de telefonía y reproduce el estado actual al registrarse (verificado en el dispositivo).
+- **81 comprobaciones aprobadas** en el Samsung SM-F971B con Android 17: las 80 del gesto de dos dedos más la comprobación del mapeo de generación (GPRS/EDGE→2G, UMTS/HSPAP→3G, LTE→4G, NR→5G, desconocido→null). Verificación visual en el dispositivo: con Wi-Fi desactivado se dibuja «4G» junto al icono de cobertura; al reactivar el Wi-Fi la etiqueta desaparece.
+- Licencia GPL-3.0 añadida. Build debug/androidTest/release y Lint completados; el APK de entrega quedó firmado y verificado. Las pruebas se ejecutaron sobre la build debug instalada, que conserva los componentes de src/debug excluidos del release.
 
 ## Actualización 1.0.14
 

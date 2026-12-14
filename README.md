@@ -14,7 +14,7 @@ Para regenerarlas: instala la compilación debug, desbloquea el teléfono conect
 
 ## Instalar
 
-Descarga el APK de la [release v1.0.14](https://github.com/djmanri3/Xperia-Shade-notification-bar/releases/tag/v1.0.14). También se exporta en `dist/XperiaShade-1.0.14.apk`. Está firmado con la clave local de desarrollo para poder instalarlo directamente. No es una firma de producción ni una publicación en Google Play.
+Descarga el APK de la [release v1.0.15](https://github.com/djmanri3/Xperia-Shade-notification-bar/releases/tag/v1.0.15). También se exporta en `dist/XperiaShade-1.0.15.apk`. Está firmado con la clave local de desarrollo para poder instalarlo directamente. No es una firma de producción ni una publicación en Google Play.
 
 1. Instala el APK y abre **Xperia Shade**.
 2. Prueba **Vista previa del diseño**. Esta pantalla está identificada como ejemplo y no muestra datos reales.
@@ -94,7 +94,7 @@ export ANDROID_HOME=/ruta/al/Android/Sdk
 # Alternativa: sdk.dir=/ruta/al/Android/Sdk en local.properties
 ./gradlew :app:assembleRelease :app:lintRelease
 mkdir -p dist
-cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.14.apk
+cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.15.apk
 ```
 
 Gradle Wrapper 9.3.1 y Android Gradle Plugin 9.1.1, con Kotlin integrado en AGP. Android Studio puede importar la carpeta raíz. Para distribuir actualizaciones a terceros, configura una clave privada de producción y conserva esa misma clave en versiones posteriores; la configuración actual usa `signingConfigs.debug` de forma explícita.

@@ -1,28 +1,28 @@
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:14: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:14: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
     private val statusClass=Class.forName("com.android.internal.statusbar.IStatusBarService")
                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:15: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:15: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
     private val status=Class.forName("com.android.internal.statusbar.IStatusBarService\$Stub")
                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:17: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:17: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
             Class.forName("android.os.ServiceManager").getMethod("getService",String::class.java).invoke(null,"statusbar") as IBinder)
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:50: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:50: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
             val activityThread=Class.forName("android.app.ActivityThread")
                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:50: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:50: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
             val activityThread=Class.forName("android.app.ActivityThread")
                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:59: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:59: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
             val amClass=Class.forName("android.app.IActivityManager")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:59: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:59: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
             val amClass=Class.forName("android.app.IActivityManager")
                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:66: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:66: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
                 val reply=Class.forName("android.content.IContentProvider").getMethod("call",android.content.AttributionSource::class.java,
                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:66: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/AdbStatusBarDaemon.kt:66: Warning: Accessing internal APIs via reflection is not supported and may not work on all devices or in the future [PrivateApi]
                 val reply=Class.forName("android.content.IContentProvider").getMethod("call",android.content.AttributionSource::class.java,
                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -34,18 +34,7 @@
 
    https://developer.android.com/preview/restrictions-non-sdk-interfaces
 
-/home/manri/github/panel-notificaciones-xperia/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 9.3.1 is available: 9.9.3 [AndroidGradlePluginVersion]
-distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
-                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-   Explanation for issues of type "AndroidGradlePluginVersion":
-   This detector looks for usage of the Android Gradle Plugin where the
-   version you are using is not the current stable release. Using older
-   versions is fine, and there are cases where you deliberately want to stick
-   with an older version. However, you may simply not be aware that a more
-   recent version is available, and that is what this lint check helps find.
-
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/PanelView.kt:44: Warning: Use @RequiresApi(33) instead of @TargetApi` to propagate the requirement to users of BackRegistration [UseRequiresApi]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/PanelView.kt:44: Warning: Use @RequiresApi(33) instead of @TargetApi` to propagate the requirement to users of BackRegistration [UseRequiresApi]
     @android.annotation.TargetApi(33)
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -61,10 +50,10 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
    Accidentally using @TargetApi can lead to crashes since there is no check
    that other calls to this method actually check that the call is safe.)
 
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/ShizukuAccess.kt:8: Warning: Do not place Android context classes in static fields (static reference to ShizukuAccess which has field context pointing to Context); this is a memory leak [StaticFieldLeak]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ShizukuAccess.kt:8: Warning: Do not place Android context classes in static fields (static reference to ShizukuAccess which has field context pointing to Context); this is a memory leak [StaticFieldLeak]
 /** No polling or automatic permission prompts. A user service owns the temporary icon token. */
 ^
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/ShizukuAccess.kt:12: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ShizukuAccess.kt:12: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
     private lateinit var context: Context
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -82,13 +71,13 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
 
    ViewModel classes should never point to Views or non-application Contexts.
 
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/InlineReplyView.kt:27: Warning: Custom view InlineReplyView is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/InlineReplyView.kt:27: Warning: Custom view InlineReplyView is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
 class InlineReplyView(c: Context, private val action: Notification.Action) : LinearLayout(c) {
       ~~~~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/StatusStrip.kt:13: Warning: Custom view StatusStrip is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/StatusStrip.kt:13: Warning: Custom view StatusStrip is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
 class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View(c) {
       ~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/SwipeNotificationLayout.kt:13: Warning: Custom view SwipeNotificationLayout is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/SwipeNotificationLayout.kt:14: Warning: Custom view SwipeNotificationLayout is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
 class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
       ~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -104,13 +93,13 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
    to see if View#isInEditMode() is false, since that method will return false
    at runtime but true within a user interface editor.
 
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/PanelView.kt:184: Warning: Custom view PanelView overrides onTouchEvent but not performClick [ClickableViewAccessibility]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/PanelView.kt:184: Warning: Custom view PanelView overrides onTouchEvent but not performClick [ClickableViewAccessibility]
     override fun onTouchEvent(event: MotionEvent): Boolean {
                  ~~~~~~~~~~~~
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/ShadeService.kt:131: Warning: onTouch lambda should call View#performClick when a click is detected [ClickableViewAccessibility]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ShadeService.kt:137: Warning: onTouch lambda should call View#performClick when a click is detected [ClickableViewAccessibility]
         bar.setOnTouchListener { _, e ->
                                ^
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/SwipeNotificationLayout.kt:51: Warning: Custom view SwipeNotificationLayout overrides onTouchEvent but not performClick [ClickableViewAccessibility]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/SwipeNotificationLayout.kt:83: Warning: Custom view SwipeNotificationLayout overrides onTouchEvent but not performClick [ClickableViewAccessibility]
     override fun onTouchEvent(e: MotionEvent): Boolean {
                  ~~~~~~~~~~~~
 
@@ -121,9 +110,21 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
    actions should ideally be placed in View#performClick as some accessibility
    services invoke performClick when a click action should occur.
 
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:38: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:38: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
                 text="${theme.label}\n${theme.description}"; textSize=17f; setTextColor(Color.WHITE)
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:64: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            text="Activar barra transparente"
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:87: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                text="Color $index"; textSize=17f; setTextColor(Color.WHITE)
+                     ~~~~~~~~~~~~~~
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:87: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                text="Color $index"; textSize=17f; setTextColor(Color.WHITE)
+                      ~~~~~~
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:113: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            text="Ocultar barra de estado del sistema"
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    Explanation for issues of type "SetTextI18n":
    When calling TextView#setText
@@ -138,7 +139,7 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
 
    https://developer.android.com/guide/topics/resources/localization.html
 
-/home/manri/github/panel-notificaciones-xperia/app/src/main/java/dev/retro/xperiashade/ShadeService.kt:165: Warning: Use "Gravity.START" instead of "Gravity.LEFT" to ensure correct behavior in right-to-left locales [RtlHardcoded]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ShadeService.kt:171: Warning: Use "Gravity.START" instead of "Gravity.LEFT" to ensure correct behavior in right-to-left locales [RtlHardcoded]
         lp.gravity=Gravity.TOP or Gravity.LEFT
                                           ~~~~
 
@@ -161,4 +162,4 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
    the left bitmask. Therefore, you can use gravity="start" rather than
    gravity="left|start".)
 
-0 errors, 21 warnings
+0 errors, 24 warnings
