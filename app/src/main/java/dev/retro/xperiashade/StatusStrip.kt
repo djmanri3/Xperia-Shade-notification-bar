@@ -20,6 +20,7 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
     private var cutouts=emptyList<Rect>()
     private var time = ""
     private var transport = 0
+    private var generation: String?=null
     private var wifiEnabled=false
     private var bluetoothEnabled=false
     private val path=Path()
@@ -54,6 +55,7 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         val cm=context.getSystemService(ConnectivityManager::class.java)
         val net=cm.getNetworkCapabilities(cm.activeNetwork)
         transport=when { net?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true -> 1; net?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)==true -> 2; else -> 0 }
+        generation=if(transport==2) MobileSignal.generation() else null
         wifiEnabled=QuickSettings.active(context,Tile.WIFI)
         bluetoothEnabled=QuickSettings.active(context,Tile.BLUETOOTH)
         icons=Notifications.visible().take(5).mapNotNull { n ->
@@ -65,7 +67,8 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         charging = b?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
         percentage="$battery%"
         val signal=if(MobileSignal.inService==false) "sin servicio" else MobileSignal.level?.let { "$it de 4" } ?: "no disponible"
-        contentDescription = "Barra Xperia, batería $battery por ciento, Wi-Fi ${if(wifiEnabled) "encendido" else "apagado"}, Bluetooth ${if(bluetoothEnabled) "encendido" else "apagado"}, cobertura $signal. Desliza hacia abajo para abrir el panel"
+        val red=generation?.let { ", red móvil $it" } ?: ""
+        contentDescription = "Barra Xperia, batería $battery por ciento, Wi-Fi ${if(wifiEnabled) "encendido" else "apagado"}, Bluetooth ${if(bluetoothEnabled) "encendido" else "apagado"}, cobertura $signal$red. Desliza hacia abajo para abrir el panel"
         invalidate()
     }
     override fun onDraw(canvas: Canvas) {
@@ -109,7 +112,14 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
             }
             canvas.restore()
         }
-        if(MobileSignal.supported) symbol(0)
+        if(MobileSignal.supported) {
+            symbol(0)
+            // Xperia-style generation label right beside the signal bars, only while on mobile data.
+            generation?.let { g ->
+                p.style=Paint.Style.FILL; p.color=Color.WHITE; p.textSize=min(8.5f*d,size*.6f)
+                reserve(p.measureText(g))?.let { canvas.drawText(g,it,height/2f-(p.ascent()+p.descent())/2,p) }
+            }
+        }
         if(wifiEnabled) symbol(1)
         if(bluetoothEnabled) symbol(2)
         p.style=Paint.Style.FILL

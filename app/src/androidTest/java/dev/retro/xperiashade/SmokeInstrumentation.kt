@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
+import android.telephony.TelephonyManager
 import android.view.View
 import android.view.MotionEvent
 import android.view.WindowInsets
@@ -163,6 +164,16 @@ class SmokeInstrumentation : Instrumentation() {
                     if(kind==0) check(Color.alpha(b.getPixel(40,66))>0) { "Wi-Fi dot missing" }
                     b.recycle(); count++
                 }
+                // Generation labels are pure NETWORK_TYPE_* mappings; unknown or Wi-Fi types stay unlabeled.
+                check(MobileSignal.generationOf(TelephonyManager.NETWORK_TYPE_GPRS)=="2G" &&
+                    MobileSignal.generationOf(TelephonyManager.NETWORK_TYPE_EDGE)=="2G" &&
+                    MobileSignal.generationOf(TelephonyManager.NETWORK_TYPE_UMTS)=="3G" &&
+                    MobileSignal.generationOf(TelephonyManager.NETWORK_TYPE_HSPAP)=="3G" &&
+                    MobileSignal.generationOf(TelephonyManager.NETWORK_TYPE_LTE)=="4G" &&
+                    MobileSignal.generationOf(TelephonyManager.NETWORK_TYPE_NR)=="5G" &&
+                    MobileSignal.generationOf(TelephonyManager.NETWORK_TYPE_IWLAN)==null &&
+                    MobileSignal.generationOf(TelephonyManager.NETWORK_TYPE_UNKNOWN)==null &&
+                    MobileSignal.generationOf(null)==null); count++
                 for(tile in Tile.entries) {
                     val v=GlyphView(c,tile).apply { lit=true }
                     v.layout(0,0,64,64)
@@ -399,7 +410,7 @@ class SmokeInstrumentation : Instrumentation() {
             check(opened!=null) { "PendingIntent did not open activity" }; count++
             onMain { opened?.finish() }
             onMain { if(!panelActivity.isFinishing) panelActivity.finish() }
-            report.putString("stream","PASS: $count checks (layouts, all glyphs, notification ordering/filtering, activities${if(access) ", live listener receipt, PendingIntent and dismissal" else "; live listener skipped: access not granted"}).\n")
+            report.putString("stream","PASS: $count checks (layouts, all glyphs, generation mapping, notification ordering/filtering, activities${if(access) ", live listener receipt, PendingIntent and dismissal" else "; live listener skipped: access not granted"}).\n")
             report.putInt("checks",count); finish(Activity.RESULT_OK,report)
         } catch(t: Throwable) {
             report.putString("stream","FAIL after $count checks: ${t.stackTraceToString()}"); finish(Activity.RESULT_CANCELED,report)
