@@ -150,6 +150,66 @@ class SmokeInstrumentation : Instrumentation() {
                 for(y in 0 until mask.height) for(x in 0 until mask.width)
                     check(mask.getPixel(x,y)==Color.BLACK) { "Hidden strip exposes pixels or draws indicators" }
                 mask.recycle(); count++
+                // Battery options must keep the classic look by default, and each option
+                // must actually change what the strip draws.
+                val batteryPrefs=Prefs(c)
+                check(!batteryPrefs.batteryPercentInside && batteryPrefs.batteryLevelColor) {
+                    "Battery options must default to the classic look" }; count++
+                val originalBatteryPrefs=mapOf(
+                    "time" to batteryPrefs.iconTime,"battery" to batteryPrefs.iconBattery,
+                    "signal" to batteryPrefs.iconSignal,"wifi" to batteryPrefs.iconWifi,
+                    "bluetooth" to batteryPrefs.iconBluetooth,"airplane" to batteryPrefs.iconAirplane,
+                    "ringer" to batteryPrefs.iconRinger,"gps" to batteryPrefs.iconGps,
+                    "saver" to batteryPrefs.iconSaver,"apps" to batteryPrefs.iconNotifications,
+                    "inside" to batteryPrefs.batteryPercentInside,"levelColor" to batteryPrefs.batteryLevelColor)
+                try {
+                    batteryPrefs.iconTime=false; batteryPrefs.iconBattery=true
+                    batteryPrefs.iconSignal=false; batteryPrefs.iconWifi=false
+                    batteryPrefs.iconBluetooth=false; batteryPrefs.iconAirplane=false
+                    batteryPrefs.iconRinger=false; batteryPrefs.iconGps=false
+                    batteryPrefs.iconSaver=false; batteryPrefs.iconNotifications=false
+                    fun stripBitmap(inside: Boolean, levelColor: Boolean): Bitmap {
+                        batteryPrefs.batteryPercentInside=inside; batteryPrefs.batteryLevelColor=levelColor
+                        val strip=StatusStrip(c,true)
+                        strip.refresh(); strip.layout(0,0,1080,96)
+                        val b=Bitmap.createBitmap(1080,96,Bitmap.Config.ARGB_8888)
+                        strip.draw(Canvas(b)); return b
+                    }
+                    val mono=stripBitmap(false,false)
+                    for(y in 0 until mono.height) for(x in 0 until mono.width) {
+                        val px=mono.getPixel(x,y)
+                        check(px!=0xff75b642.toInt() && px!=0xffed6464.toInt()) {
+                            "Level colors leaked into the monochrome battery fill" }
+                    }
+                    mono.recycle(); count++
+                    val colored=stripBitmap(false,true)
+                    var hasLevelColor=false
+                    for(y in 0 until colored.height) for(x in 0 until colored.width) {
+                        val px=colored.getPixel(x,y)
+                        if(px==0xff75b642.toInt() || px==0xffed6464.toInt()) hasLevelColor=true
+                    }
+                    check(hasLevelColor) { "The level-colored fill must appear while level colors are on" }; count++
+                    val outside=stripBitmap(false,true)
+                    val inside=stripBitmap(true,true)
+                    var diff=0
+                    for(y in 0 until inside.height) for(x in 0 until inside.width)
+                        if(inside.getPixel(x,y)!=outside.getPixel(x,y)) diff++
+                    check(diff>0) { "Drawing the percentage inside the icon must change the strip" }; count++
+                    outside.recycle(); inside.recycle(); colored.recycle()
+                } finally {
+                    batteryPrefs.iconTime=originalBatteryPrefs["time"]!!
+                    batteryPrefs.iconBattery=originalBatteryPrefs["battery"]!!
+                    batteryPrefs.iconSignal=originalBatteryPrefs["signal"]!!
+                    batteryPrefs.iconWifi=originalBatteryPrefs["wifi"]!!
+                    batteryPrefs.iconBluetooth=originalBatteryPrefs["bluetooth"]!!
+                    batteryPrefs.iconAirplane=originalBatteryPrefs["airplane"]!!
+                    batteryPrefs.iconRinger=originalBatteryPrefs["ringer"]!!
+                    batteryPrefs.iconGps=originalBatteryPrefs["gps"]!!
+                    batteryPrefs.iconSaver=originalBatteryPrefs["saver"]!!
+                    batteryPrefs.iconNotifications=originalBatteryPrefs["apps"]!!
+                    batteryPrefs.batteryPercentInside=originalBatteryPrefs["inside"]!!
+                    batteryPrefs.batteryLevelColor=originalBatteryPrefs["levelColor"]!!
+                }
                 for(kind in 0..7) {
                     val b=Bitmap.createBitmap(80,80,Bitmap.Config.ARGB_8888)
                     val canvas=Canvas(b); canvas.scale(4f,4f)

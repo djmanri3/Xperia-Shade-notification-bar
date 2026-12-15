@@ -48,9 +48,9 @@ Sigue disponible `python3 tools/start-transparent-bar.py` desde un ordenador con
 
 Desactiva **Cuadrícula 4.2 · dos filas de cinco** para usar el segundo diseño. Ambos usan las fuentes Roboto originales del árbol AOSP Android 4.2.2, con sus pesos Regular, Light y Bold. Los iconos son dibujos vectoriales propios inspirados en las referencias, no recursos extraídos de una ROM Sony.
 
-La configuración permite ocultar los iconos de la barra. El botón «Iconos visibles en la barra» abre una ventana con diez interruptores —reloj, batería, señal móvil, Wi-Fi, Bluetooth, modo avión, silencio y vibración, GPS, ahorro de batería e iconos de aplicaciones— para elegir qué se muestra en la franja; todos vienen activados. «Ocultar barra de estado del sistema» sitúa la franja en la parte superior de la pantalla, alrededor del recorte, con fondo opaco que cubre los iconos de SystemUI: con accesibilidad la ventana ya cubre toda la altura nativa de la barra del sistema; sin accesibilidad, la máscara se extiende hasta el borde superior ajustando solo los insets de navegación. Sin esa opción y sin accesibilidad, al ocultar los iconos queda un tirador de 8 dp debajo de la barra nativa. También permite ajustar opacidad, mostrar brillo, elegir ancho y alinear el panel a izquierda, centro o derecha. La alineación ayuda a colocar el panel en una mitad de un plegable. En pantallas compactas (lado corto menor de 600 dp), incluida la exterior de un plegable, la cortina usa todo el ancho disponible aunque se hubiera seleccionado un ancho compacto. Al desplegar una pantalla grande se conserva el ancho elegido. La vista previa usa el mismo cálculo. Si la cortina está abierta al cambiar orientación o plegar/desplegar, se vuelve a ajustar. Los márgenes respetan barras del sistema y recortes.
+La configuración permite ocultar los iconos de la barra. El botón «Iconos visibles en la barra» abre una ventana con diez interruptores —reloj, batería, señal móvil, Wi-Fi, Bluetooth, modo avión, silencio y vibración, GPS, ahorro de batería e iconos de aplicaciones— para elegir qué se muestra en la franja; todos vienen activados. La tarjeta «Opciones de la batería» añade dos ajustes: colocar el porcentaje dentro o fuera del icono y colorear la carga según el nivel (relleno rojo por debajo del 16 % y verde por encima). «Ocultar barra de estado del sistema» sitúa la franja en la parte superior de la pantalla, alrededor del recorte, con fondo opaco que cubre los iconos de SystemUI: con accesibilidad la ventana ya cubre toda la altura nativa de la barra del sistema; sin accesibilidad, la máscara se extiende hasta el borde superior ajustando solo los insets de navegación. Sin esa opción y sin accesibilidad, al ocultar los iconos queda un tirador de 8 dp debajo de la barra nativa. También permite ajustar opacidad, mostrar brillo, elegir ancho y alinear el panel a izquierda, centro o derecha. La alineación ayuda a colocar el panel en una mitad de un plegable. En pantallas compactas (lado corto menor de 600 dp), incluida la exterior de un plegable, la cortina usa todo el ancho disponible aunque se hubiera seleccionado un ancho compacto. Al desplegar una pantalla grande se conserva el ancho elegido. La vista previa usa el mismo cálculo. Si la cortina está abierta al cambiar orientación o plegar/desplegar, se vuelve a ajustar. Los márgenes respetan barras del sistema y recortes.
 
-En **Aspecto clásico → Temas** se elige el color de los botones activos y del reloj grande en ambos diseños. La elección se guarda y se aplica al volver a abrir la cortina. La vista previa del reloj en la configuración utiliza el mismo color. Sapphire es el tema predeterminado.
+En **Aspecto clásico → Temas** se elige el color de los botones activos y del reloj grande en ambos diseños; la galería muestra cada tema con una previsualización de su color. La elección se guarda y se aplica al volver a abrir la cortina. La vista previa del reloj en la configuración utiliza el mismo color. Sapphire es el tema predeterminado.
 
 | Tema | Color |
 | --- | --- |
@@ -58,7 +58,8 @@ En **Aspecto clásico → Temas** se elige el color de los botones activos y del
 | Amber | Naranja claro · `#FFB64A` |
 | Emerald | Verde · `#63C54A` |
 | Sapphire | Cian · `#28C6CD` |
-| Xperia | Azul · `#258EEA` |
+| Silk | Marfil · `#F0EEE8` |
+| Blue | Azul · `#258EEA` |
 | Amethyst | Morado intenso · `#A646D1` |
 | Ruby | Rojo · `#E94B4B` |
 
@@ -96,7 +97,7 @@ export ANDROID_HOME=/ruta/al/Android/Sdk
 # Alternativa: sdk.dir=/ruta/al/Android/Sdk en local.properties
 ./gradlew :app:assembleRelease :app:lintRelease
 mkdir -p dist
-cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.25.apk
+cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.26.apk
 ```
 
 Gradle Wrapper 9.3.1 y Android Gradle Plugin 9.1.1, con Kotlin integrado en AGP. Android Studio puede importar la carpeta raíz. Para distribuir actualizaciones a terceros, configura una clave privada de producción y conserva esa misma clave en versiones posteriores; la configuración actual usa `signingConfigs.debug` de forma explícita.

@@ -9,36 +9,33 @@ import android.view.View
 import android.view.WindowInsets
 import android.widget.*
 
-/**
- * Theme picker restyled after the reference screen: a flat gallery on a black
- * background where every entry shows a colour preview on the left, its name and
- * description on the right, and a ring marks the active one.
- */
 class ThemesActivity : Activity() {
-    /** Rows of each selectable group, in the same order as the stored options. */
-    private val themeRows = mutableListOf<LinearLayout>()
-    private val bgRows = mutableListOf<LinearLayout>()
+    private fun dp(value: Int) = Style.dp(this, value)
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val prefs = Prefs(this)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(0xff000000.toInt()) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = Style.gradient(0xff36393b.toInt(), 0xff1d2022.toInt()) }
         root.setOnApplyWindowInsetsListener { v, insets ->
             val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             val extra = if (ShadeService.instance?.coveringSystemBar == false) Style.dp(this, if (prefs.showBar) 28 else 8) else 0
             v.setPadding(safe.left, safe.top + extra, safe.right, safe.bottom); insets
         }
-        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        header.addView(Style.button(this, "‹") { finish() }.apply {
-            contentDescription = "Volver"; textSize = 30f; setBackgroundColor(Color.TRANSPARENT)
-        }, LinearLayout.LayoutParams(Style.dp(this, 56), Style.dp(this, 56)))
-        header.addView(Style.text(this, "Temas", 25f))
+        val header = Style.text(this, "Temas", 20f).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+            setPadding(dp(14), 0, dp(14), 0)
+            background = Style.gradient(0xff505355.toInt(), 0xff3e4143.toInt())
+            setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_themes, 0, 0, 0)
+            compoundDrawablePadding = dp(6)
+            contentDescription = "Temas, volver"
+            setOnClickListener { finish() }
+            elevation = dp(2).toFloat()
+        }
         root.addView(header, LinearLayout.LayoutParams(-1, -2))
-        // Single scroll container: with two weighted scroll views each section only
-        // got half of the screen, leaving most themes unreachable without scrolling.
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(Style.dp(this@ThemesActivity, 16), Style.dp(this@ThemesActivity, 4), Style.dp(this@ThemesActivity, 16), Style.dp(this@ThemesActivity, 24))
+            setPadding(dp(14), 0, dp(14), dp(24))
         }
         root.addView(ScrollView(this).apply { addView(content) }, LinearLayout.LayoutParams(-1, 0, 1f))
         fun section(title: String) {
@@ -48,67 +45,16 @@ class ThemesActivity : Activity() {
                 setPadding(Style.dp(this@ThemesActivity, 4), 0, Style.dp(this@ThemesActivity, 4), Style.dp(this@ThemesActivity, 8))
             })
         }
-        /**
-         * One gallery row: preview on the left, name + description in the middle and
-         * an empty ring on the right that [paintRow] fills when the row is picked.
-         */
-        fun pickRow(preview: View, title: String, subtitle: String, onPick: () -> Unit): LinearLayout {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                isClickable = true
-                background = GradientDrawable().apply { cornerRadius = Style.dp(this@ThemesActivity, 12).toFloat() }
-                setPadding(Style.dp(this@ThemesActivity, 8), Style.dp(this@ThemesActivity, 9), Style.dp(this@ThemesActivity, 12), Style.dp(this@ThemesActivity, 9))
-                setOnClickListener { onPick() }
-                tag = title to subtitle
-            }
-            row.addView(preview, LinearLayout.LayoutParams(Style.dp(this, 72), Style.dp(this, 64)))
-            val labels = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(Style.dp(this@ThemesActivity, 16), 0, 0, 0)
-            }
-            labels.addView(Style.text(this, title, 16f).apply { typeface = Style.font(this@ThemesActivity, "Bold") })
-            labels.addView(Style.text(this, subtitle, 13f, Style.muted).apply { setPadding(0, Style.dp(this@ThemesActivity, 2), 0, 0) })
-            row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(View(this), LinearLayout.LayoutParams(Style.dp(this, 26), Style.dp(this, 26)))
-            return row
-        }
-        /** Highlights `row` when picked: panel background, coloured ring, a11y label. */
-        fun paintRow(row: LinearLayout, accent: Int, picked: Boolean) {
-            (row.background as GradientDrawable).setColor(if (picked) 0xff191b1c.toInt() else Color.TRANSPARENT)
-            val ring = row.getChildAt(row.childCount - 1)
-            ring.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.TRANSPARENT)
-                setStroke(Style.dp(this@ThemesActivity, 3), if (picked) accent else Color.TRANSPARENT)
-            }
-            val (title, subtitle) = row.tag as Pair<String, String>
-            row.contentDescription = "$title, $subtitle" + if (picked) ", seleccionado" else ""
-        }
-        fun refreshThemeRows() {
-            themeRows.forEachIndexed { index, row -> paintRow(row, XperiaTheme.entries[index].color, XperiaTheme.entries[index] == prefs.theme) }
-        }
-        fun refreshBgRows() {
-            backgroundColors.forEachIndexed { index, color -> paintRow(bgRows[index], Color.WHITE, color == prefs.transparentBg) }
-        }
-        section("Color de los botones activos")
+        val themes = choiceGroup()
         XperiaTheme.entries.forEach { theme ->
-            val preview = View(this).apply {
-                background = GradientDrawable().apply {
-                    orientation = GradientDrawable.Orientation.TOP_BOTTOM
-                    colors = intArrayOf(theme.color, darker(theme.color))
-                    cornerRadius = Style.dp(this@ThemesActivity, 14).toFloat()
-                }
-            }
-            val row = pickRow(preview, theme.label, theme.description) {
+            val preview = checkNotNull(getDrawable(theme.preview))
+            themes.addView(choice(theme.label, preview, theme == prefs.theme) {
                 prefs.theme = theme
                 ShadeService.instance?.rebuild()
                 Events.changed()
-                refreshThemeRows()
-            }
-            themeRows.add(row)
-            content.addView(row, LinearLayout.LayoutParams(-1, -2))
+            })
         }
+        content.addView(themes)
         // «Fondo de la franja» avoids clashing with the home screen's real-transparency
         // toggle («Barra Xperia transparente», Shizuku): this only paints the strip
         // background, it cannot hide SystemUI icons.
@@ -135,35 +81,58 @@ class ThemesActivity : Activity() {
         })
         content.addView(bgCard, LinearLayout.LayoutParams(-1, -2))
         section("Color de fondo de la franja")
+        val backgrounds = choiceGroup()
         backgroundColors.forEachIndexed { index, color ->
-            val preview = View(this).apply {
-                background = GradientDrawable().apply {
-                    setColor(color)
-                    cornerRadius = Style.dp(this@ThemesActivity, 14).toFloat()
-                    setStroke(Style.dp(this@ThemesActivity, 1), 0xff4a4c4d.toInt())
-                }
+            val preview = GradientDrawable().apply {
+                setColor(color)
+                setStroke(dp(1), 0xff606466.toInt())
             }
             val hex = String.format("#%06x", color and 0xffffff)
-            val row = pickRow(preview, "Color $index", hex) {
+            backgrounds.addView(choice("Color $index · $hex", preview, color == prefs.transparentBg, 16f) {
                 prefs.transparentBg = color
                 ShadeService.instance?.rebuild()
                 Events.changed()
-                refreshBgRows()
-            }
-            bgRows.add(row)
-            content.addView(row, LinearLayout.LayoutParams(-1, -2))
+            })
         }
-        // Paint both groups once at startup so the rings show the stored selection.
-        refreshThemeRows()
-        refreshBgRows()
+        content.addView(backgrounds)
         setContentView(root)
     }
 
-    private fun darker(color: Int, factor: Float = 0.5f) = Color.rgb(
-        (Color.red(color) * factor).toInt(),
-        (Color.green(color) * factor).toInt(),
-        (Color.blue(color) * factor).toInt(),
-    )
+    private fun choiceGroup() = RadioGroup(this).apply {
+        orientation = LinearLayout.VERTICAL
+        dividerDrawable = GradientDrawable().apply {
+            setColor(0x779fa5a7)
+            setSize(1, dp(1))
+        }
+        showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+    }
+
+    private fun choice(
+        title: String,
+        preview: android.graphics.drawable.Drawable,
+        selected: Boolean,
+        size: Float = 20f,
+        onPick: () -> Unit
+    ) = RadioButton(this).apply {
+        id = View.generateViewId()
+        layoutParams = RadioGroup.LayoutParams(-1, -2)
+        buttonDrawable = null
+        background = Style.rowBackground(context)
+        setPadding(0, dp(8), dp(6), dp(8))
+        gravity = Gravity.CENTER_VERTICAL
+        text = title
+        textSize = size
+        setTextColor(Color.WHITE)
+        typeface = Style.font(context, "Bold")
+        val width = (resources.configuration.screenWidthDp / 5).coerceIn(72, 88)
+        preview.setBounds(0, 0, dp(width), dp(width * 8 / 9))
+        val indicator = checkNotNull(context.getDrawable(R.drawable.theme_radio))
+        indicator.setBounds(0, 0, dp(22), dp(22))
+        setCompoundDrawables(preview, null, indicator, null)
+        compoundDrawablePadding = dp(8)
+        isChecked = selected
+        setOnClickListener { onPick() }
+    }
 
     private companion object {
         val backgroundColors = listOf(0xff000000.toInt(), 0xff1a1c1d.toInt(), 0xff262829.toInt(), 0xff333536.toInt(), 0xff404243.toInt())

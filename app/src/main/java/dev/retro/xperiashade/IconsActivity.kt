@@ -6,8 +6,11 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Spinner
 import android.widget.Switch
 
 /** Per-icon visibility of the Xperia strip, opened from the home screen. */
@@ -79,7 +82,53 @@ class IconsActivity : Activity() {
         icon("Ahorro de batería","Se muestra mientras el modo de ahorro de energía está activo.",prefs.iconSaver,false,StripPreview.Kind.SAVER) { prefs.iconSaver=it; refresh() }
         icon("Iconos de aplicaciones","Los iconos de las notificaciones reales en el lado izquierdo.",prefs.iconNotifications,true,StripPreview.Kind.APPS) { prefs.iconNotifications=it; refresh() }
         content.addView(card,LinearLayout.LayoutParams(-1,-2))
+        // ---- Opciones de la batería ----
+        content.addView(Style.text(this,"Opciones de la batería",14f,Style.muted).apply {
+            setPadding(Style.dp(this@IconsActivity,8),Style.dp(this@IconsActivity,18),Style.dp(this@IconsActivity,8),Style.dp(this@IconsActivity,6))
+        })
+        fun select(options: Array<String>, current: Int, action: (Int) -> Unit): Spinner {
+            return Spinner(this).apply {
+                adapter=ArrayAdapter(this@IconsActivity,android.R.layout.simple_spinner_dropdown_item,options)
+                setSelection(current,false)
+                onItemSelectedListener=object: AdapterView.OnItemSelectedListener {
+                    var previous=current
+                    override fun onNothingSelected(p: AdapterView<*>?) { }
+                    override fun onItemSelected(p: AdapterView<*>?, v: View?, position: Int, id: Long) {
+                        if(position!=previous) { previous=position; action(position) }
+                    }
+                }
+            }
+        }
+        fun divider(parent: LinearLayout) {
+            parent.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
+        }
+        val batteryCard=Style.card(this)
+        batteryCard.addView(Style.text(this,"Ubicación del porcentaje",14f,Style.muted).apply {
+            setPadding(Style.dp(this@IconsActivity,12),Style.dp(this@IconsActivity,14),Style.dp(this@IconsActivity,12),0)
+        })
+        batteryCard.addView(select(arrayOf("Fuera del icono","Dentro del icono"),if(prefs.batteryPercentInside) 1 else 0) {
+            prefs.batteryPercentInside=it==1; rebuildStrip()
+        },LinearLayout.LayoutParams(-1,-2))
+        divider(batteryCard)
+        batteryCard.addView(Switch(this).apply {
+            text="Colorear la carga según el nivel\nRojo por debajo del 16 % y verde por encima."
+            textSize=16f; setTextColor(Color.WHITE)
+            typeface=Style.font(this@IconsActivity)
+            minHeight=Style.dp(this@IconsActivity,68)
+            isSingleLine=false
+            setPadding(Style.dp(this@IconsActivity,12),Style.dp(this@IconsActivity,8),Style.dp(this@IconsActivity,16),Style.dp(this@IconsActivity,8))
+            contentDescription="Colorear la carga según el nivel. Rojo por debajo del 16 % y verde por encima."
+            isChecked=prefs.batteryLevelColor
+            setOnCheckedChangeListener { _,checked -> prefs.batteryLevelColor=checked; rebuildStrip() }
+        },LinearLayout.LayoutParams(-1,-2))
+        content.addView(batteryCard,LinearLayout.LayoutParams(-1,-2))
         refresh()
         setContentView(root)
+    }
+    private fun rebuildStrip() {
+        ShadeService.instance?.let {
+            startService(android.content.Intent(it,ShadeService::class.java).setAction(ShadeService.REBUILD))
+        }
+        Events.changed()
     }
 }

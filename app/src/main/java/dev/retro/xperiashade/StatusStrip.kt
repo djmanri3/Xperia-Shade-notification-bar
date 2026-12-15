@@ -130,17 +130,38 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         }
         if(prefs.iconTime) reserve(p.measureText(time))?.let { canvas.drawText(time,it,baseline,p) }
         val bw=size*1.25f; val bh=size*.61f
+        val pctInside=prefs.batteryPercentInside
         if(prefs.iconBattery) reserve(bw+2*d)?.let { left ->
             val right=left+bw+2*d
             p.style=Paint.Style.STROKE; p.strokeWidth=d; p.color=Color.WHITE
             canvas.drawRect(left+2*d,height/2f-bh/2,right,height/2f+bh/2,p)
             canvas.drawRect(left,height/2f-2*d,left+2*d,height/2f+2*d,p)
-            p.style=Paint.Style.FILL; p.color=if(battery<16) 0xffed6464.toInt() else 0xff75b642.toInt()
+            p.style=Paint.Style.FILL
+            p.color=when {
+                !prefs.batteryLevelColor -> Color.WHITE
+                battery<16 -> 0xffed6464.toInt()
+                else -> 0xff75b642.toInt()
+            }
             canvas.drawRect(left+4*d,height/2f-bh/2+2*d,left+4*d+(bw-4*d)*battery/100,height/2f+bh/2-2*d,p)
-            if(charging) { p.color=Color.WHITE; p.textSize=min(10*d,size); canvas.drawText("ϟ",left+8*d,baseline,p) }
+            if(charging) {
+                p.color=Color.WHITE
+                if(pctInside) { p.textSize=min(7.5f*d,size); canvas.drawText("ϟ",left+4.5f*d,height/2f-(p.ascent()+p.descent())/2,p) }
+                else { p.textSize=min(10*d,size); canvas.drawText("ϟ",left+8*d,baseline,p) }
+            }
+            if(pctInside) {
+                // Percentage centered inside the icon, shrunk to fit beside the charging bolt.
+                p.color=Color.WHITE
+                val areaLeft=left+(if(charging) 9.5f*d else 4*d)
+                val areaRight=right-2*d
+                var ts=min(7f*d,bh*.62f)
+                p.textSize=ts
+                var tw=p.measureText(percentage)
+                if(tw>areaRight-areaLeft) { ts*=(areaRight-areaLeft)/tw; p.textSize=ts; tw=p.measureText(percentage) }
+                canvas.drawText(percentage,areaLeft+((areaRight-areaLeft)-tw)/2,height/2f-(p.ascent()+p.descent())/2,p)
+            }
         }
         p.style=Paint.Style.FILL; p.color=Color.WHITE; p.textSize=min(13*d,size)
-        if(prefs.iconBattery) reserve(p.measureText(percentage))?.let { canvas.drawText(percentage,it,baseline,p) }
+        if(prefs.iconBattery && !pctInside) reserve(p.measureText(percentage))?.let { canvas.drawText(percentage,it,baseline,p) }
         fun symbol(kind: Int) {
             val left=reserve(size) ?: return
             canvas.save(); canvas.translate(left,top); canvas.scale(size/20f,size/20f)

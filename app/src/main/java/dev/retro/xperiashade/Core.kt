@@ -146,6 +146,14 @@ class Prefs(c: Context) {
     var iconNotifications: Boolean
         get() = data.getBoolean("iconNotifications", true)
         set(v) { data.edit().putBoolean("iconNotifications", v).apply() }
+    // Battery display options, configured from IconsActivity.
+    // Both keep the classic look by default: percentage outside the icon, fill colored by level.
+    var batteryPercentInside: Boolean
+        get() = data.getBoolean("batteryPercentInside", false)
+        set(v) { data.edit().putBoolean("batteryPercentInside", v).apply() }
+    var batteryLevelColor: Boolean
+        get() = data.getBoolean("batteryLevelColor", true)
+        set(v) { data.edit().putBoolean("batteryLevelColor", v).apply() }
     var side: Int
         get() = data.getInt("side", 0)
         set(v) { data.edit().putInt("side", v).apply() }
