@@ -38,16 +38,18 @@ class ShadeService : Service() {
         private set
     private fun canOverlay()=Settings.canDrawOverlays(this) || (Prefs(this).overSystem && PanelAccessibilityService.instance!=null)
     private fun syncTransparency() {
-        val visible=strip?.visibility==View.VISIBLE && strip?.alpha!=0f && screenOn && !locked() && !previewVisible
+        val visible=strip?.visibility==View.VISIBLE && strip?.alpha!=0f && screenOn && !previewVisible
         val requested=Prefs(this).transparentBar && coveringSystemBar && visible
         val applied=AdbStatusBar.setHidden(requested)
         strip?.transparent(requested && applied && AdbStatusBar.hidden)
     }
-    /** Single source of truth for the strip state: lock/preview/screen-off hide it entirely;
-     * immersive mode hides it visually but keeps it touchable so a swipe can reveal it again. */
+    /** Single source of truth for the strip state: preview/screen-off hide it entirely;
+     * the keyguard keeps the strip visible as a status-bar replacement, with gestures
+     * falling through to the lock screen (the panel never opens while locked).
+     * Immersive mode hides it visually but keeps it touchable so a swipe can reveal it again. */
     private fun updateStripState() {
         val strip=this.strip ?: return
-        val hiddenBySystem=locked() || !screenOn || previewVisible
+        val hiddenBySystem=!screenOn || previewVisible
         strip.visibility=if(hiddenBySystem) View.GONE else View.VISIBLE
         strip.alpha=if(!hiddenBySystem && immersive && !immersiveRevealed) 0f else 1f
         syncTransparency()
@@ -201,6 +203,11 @@ class ShadeService : Service() {
         val height=if(coveringSystemBar) nativeHeight.coerceAtLeast(Style.dp(this,24))
             else Style.dp(this,if(prefs.showBar) 28 else 8)
         val lp=parameters(height,false)
+        // Draw over the keyguard too: without this flag the window manager composes
+        // the overlay below the lock screen and the strip stays invisible there.
+        // Gestures still fall through to the keyguard while locked (see the touch
+        // listener below), so unlocking works as usual.
+        lp.flags=lp.flags or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
         if(prefs.hideStatusBar && !coveringSystemBar) {
             // Hide the system bar by covering it with the strip at the very top.
             // A negative y offset is clipped by the window manager, which used to
@@ -225,6 +232,9 @@ class ShadeService : Service() {
             }
         }
         bar.setOnTouchListener { _, e ->
+            // Keyguard: the strip is purely informational there — gestures fall through
+            // to the lock screen and the panel must not open while locked.
+            if(locked()) return@setOnTouchListener false
             when(e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> { downX=e.rawX; downY=e.rawY; opened=false; eligible=true; true }
                 MotionEvent.ACTION_MOVE -> { swipe(e); true }

@@ -79,6 +79,38 @@ class Prefs(c: Context) {
     var hideStatusBar: Boolean
         get() = data.getBoolean("hideStatusBar", false)
         set(v) { data.edit().putBoolean("hideStatusBar", v).apply() }
+    // Per-icon visibility of the Xperia strip, configured from IconsActivity.
+    // All default to true so existing users keep the classic layout.
+    var iconTime: Boolean
+        get() = data.getBoolean("iconTime", true)
+        set(v) { data.edit().putBoolean("iconTime", v).apply() }
+    var iconBattery: Boolean
+        get() = data.getBoolean("iconBattery", true)
+        set(v) { data.edit().putBoolean("iconBattery", v).apply() }
+    var iconSignal: Boolean
+        get() = data.getBoolean("iconSignal", true)
+        set(v) { data.edit().putBoolean("iconSignal", v).apply() }
+    var iconWifi: Boolean
+        get() = data.getBoolean("iconWifi", true)
+        set(v) { data.edit().putBoolean("iconWifi", v).apply() }
+    var iconBluetooth: Boolean
+        get() = data.getBoolean("iconBluetooth", true)
+        set(v) { data.edit().putBoolean("iconBluetooth", v).apply() }
+    var iconAirplane: Boolean
+        get() = data.getBoolean("iconAirplane", true)
+        set(v) { data.edit().putBoolean("iconAirplane", v).apply() }
+    var iconRinger: Boolean
+        get() = data.getBoolean("iconRinger", true)
+        set(v) { data.edit().putBoolean("iconRinger", v).apply() }
+    var iconGps: Boolean
+        get() = data.getBoolean("iconGps", true)
+        set(v) { data.edit().putBoolean("iconGps", v).apply() }
+    var iconSaver: Boolean
+        get() = data.getBoolean("iconSaver", true)
+        set(v) { data.edit().putBoolean("iconSaver", v).apply() }
+    var iconNotifications: Boolean
+        get() = data.getBoolean("iconNotifications", true)
+        set(v) { data.edit().putBoolean("iconNotifications", v).apply() }
     var side: Int
         get() = data.getInt("side", 0)
         set(v) { data.edit().putInt("side", v).apply() }

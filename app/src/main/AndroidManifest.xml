@@ -23,6 +23,7 @@
         </activity>
         <activity android:name=".PanelActivity" android:exported="false" android:excludeFromRecents="true" />
         <activity android:name=".ThemesActivity" android:exported="false" />
+        <activity android:name=".IconsActivity" android:exported="false" />
         <activity android:name=".ConnectionControlActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service android:name=".ShadeService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled persistent Xperia status bar and gesture target over other apps" />

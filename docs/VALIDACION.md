@@ -1,6 +1,12 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.19.apk`, versión 1.0.19, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.20.apk`, versión 1.0.20, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.20
+
+- Corrección: la franja Xperia no era visible en la pantalla de bloqueo. `updateStripState()` y `syncTransparency()` la ocultaban mientras el keyguard estaba activo; ahora la franja se mantiene visible como sustituto de la barra de estado, la ventana de superposición añade `FLAG_SHOW_WHEN_LOCKED` para que el gestor de ventanas la componga sobre el keyguard, y el listener táctil devuelve `false` cuando `locked()` para que los gestos caigan al bloqueo — el panel nunca se abre con el teléfono bloqueado. No hace falta receptor de KEYGUARD: `ACTION_SCREEN_ON` ya invoca `updateStripState()`.
+- Nueva ventana «Iconos de la barra» (botón «Iconos visibles en la barra» en Inicio) con diez interruptores por icono: reloj, batería y porcentaje, señal móvil, Wi-Fi, Bluetooth, modo avión, silencio y vibración, GPS, ahorro de batería e iconos de aplicaciones. Cada interruptor escribe su preferencia (`iconTime`, `iconBattery`, etc., todas activas de fábrica para conservar el diseño clásico), lanza un `REBUILD` del servicio y notifica cambios; `StatusStrip` respeta los interruptores tanto en el dibujo como en la descripción accesible.
+- Verificado en el Samsung SM-F971B con Android 17: la franja sobrevive a los ciclos de bloqueo/desbloqueo sin gestos; al desactivar «Reloj» la franja se redibuja al instante (la zona del reloj y los iconos desplazados cambia, resto idéntico) y al reactivarlo se restaura (diferencia de 148 px, solo antialiasing). **86 comprobaciones aprobadas** en la suite de dispositivo. Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 26 avisos; los dos nuevos son `SetTextI18n` del mismo estilo ya usado en Temas).
 
 ## Actualización 1.0.19
 

@@ -61,6 +61,7 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
             contentDescription="Zona Xperia sin iconos. Desliza hacia abajo para abrir las notificaciones"
             invalidate(); return
         }
+        val prefs=Prefs(context)
         time=DateFormat.getTimeFormat(context).format(java.util.Date())
         val cm=context.getSystemService(ConnectivityManager::class.java)
         val net=cm.getNetworkCapabilities(cm.activeNetwork)
@@ -84,22 +85,35 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         val signal=if(MobileSignal.inService==false) "sin servicio" else MobileSignal.level?.let { "$it de 4" } ?: "no disponible"
         val red=generation?.let { ", red móvil $it" } ?: ""
         val extras=buildList<String> {
-            if(airplane) add("modo avión activo")
+            if(airplane && prefs.iconAirplane) add("modo avión activo")
             when(ringerMode) {
-                AudioManager.RINGER_MODE_SILENT -> add("silencio activo")
-                AudioManager.RINGER_MODE_VIBRATE -> add("vibración activa")
+                AudioManager.RINGER_MODE_SILENT -> if(prefs.iconRinger) add("silencio activo")
+                AudioManager.RINGER_MODE_VIBRATE -> if(prefs.iconRinger) add("vibración activa")
             }
-            if(gpsEnabled) add("GPS activo")
-            if(batterySaver) add("ahorro de batería activo")
+            if(gpsEnabled && prefs.iconGps) add("GPS activo")
+            if(batterySaver && prefs.iconSaver) add("ahorro de batería activo")
         }.joinToString(", ")
         val suffix=if(extras.isEmpty()) "" else ", $extras"
-        contentDescription = "Barra Xperia, batería $battery por ciento, Wi-Fi ${if(wifiEnabled) "encendido" else "apagado"}, Bluetooth ${if(bluetoothEnabled) "encendido" else "apagado"}, cobertura $signal$red$suffix. Desliza hacia abajo para abrir el panel"
+        // The accessibility description only mentions the icons the user kept enabled.
+        val shown=buildList<String> {
+            if(prefs.iconBattery) add("batería $battery por ciento")
+            if(prefs.iconWifi) add("Wi-Fi ${if(wifiEnabled) "encendido" else "apagado"}")
+            if(prefs.iconBluetooth) add("Bluetooth ${if(bluetoothEnabled) "encendido" else "apagado"}")
+            if(prefs.iconSignal) add("cobertura $signal$red")
+        }
+        contentDescription = buildString {
+            append("Barra Xperia")
+            if(shown.isNotEmpty()) append(", ").append(shown.joinToString(", "))
+            if(suffix.isNotEmpty()) append(suffix)
+            append(". Desliza hacia abajo para abrir el panel")
+        }
         invalidate()
     }
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if(!showIndicators) return
         val d = resources.displayMetrics.density
+        val prefs=Prefs(context)
         val size=min(18*d,(height-6*d).coerceAtLeast(2*d))
         val top=(height-size)/2
         applyBackground()
@@ -113,9 +127,9 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
             if(x-w<safeLeft+3*d) return null
             x-=w; val left=x; x-=4*d; return left
         }
-        reserve(p.measureText(time))?.let { canvas.drawText(time,it,baseline,p) }
+        if(prefs.iconTime) reserve(p.measureText(time))?.let { canvas.drawText(time,it,baseline,p) }
         val bw=size*1.25f; val bh=size*.61f
-        reserve(bw+2*d)?.let { left ->
+        if(prefs.iconBattery) reserve(bw+2*d)?.let { left ->
             val right=left+bw+2*d
             p.style=Paint.Style.STROKE; p.strokeWidth=d; p.color=Color.WHITE
             canvas.drawRect(left+2*d,height/2f-bh/2,right,height/2f+bh/2,p)
@@ -125,7 +139,7 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
             if(charging) { p.color=Color.WHITE; p.textSize=min(10*d,size); canvas.drawText("ϟ",left+8*d,baseline,p) }
         }
         p.style=Paint.Style.FILL; p.color=Color.WHITE; p.textSize=min(13*d,size)
-        reserve(p.measureText(percentage))?.let { canvas.drawText(percentage,it,baseline,p) }
+        if(prefs.iconBattery) reserve(p.measureText(percentage))?.let { canvas.drawText(percentage,it,baseline,p) }
         fun symbol(kind: Int) {
             val left=reserve(size) ?: return
             canvas.save(); canvas.translate(left,top); canvas.scale(size/20f,size/20f)
@@ -144,14 +158,14 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
             canvas.restore()
         }
         // Active states only, right after the percentage and before the connectivity icons.
-        if(airplane) symbol(3)
-        when(ringerMode) {
+        if(airplane && prefs.iconAirplane) symbol(3)
+        if(prefs.iconRinger) when(ringerMode) {
             AudioManager.RINGER_MODE_SILENT -> symbol(4)
             AudioManager.RINGER_MODE_VIBRATE -> symbol(5)
         }
-        if(gpsEnabled) symbol(6)
-        if(batterySaver) symbol(7)
-        if(MobileSignal.supported) {
+        if(gpsEnabled && prefs.iconGps) symbol(6)
+        if(batterySaver && prefs.iconSaver) symbol(7)
+        if(prefs.iconSignal && MobileSignal.supported) {
             symbol(0)
             // Xperia-style generation label right beside the signal bars, only while on mobile data.
             generation?.let { g ->
@@ -159,10 +173,10 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
                 reserve(p.measureText(g))?.let { canvas.drawText(g,it,height/2f-(p.ascent()+p.descent())/2,p) }
             }
         }
-        if(wifiEnabled) symbol(1)
-        if(bluetoothEnabled) symbol(2)
+        if(wifiEnabled && prefs.iconWifi) symbol(1)
+        if(bluetoothEnabled && prefs.iconBluetooth) symbol(2)
         p.style=Paint.Style.FILL
-        val visibleIcons=icons.take(min(5,((x-safeLeft)/(22*d)).toInt().coerceAtLeast(0)))
+        val visibleIcons=if(prefs.iconNotifications) icons.take(min(5,((x-safeLeft)/(22*d)).toInt().coerceAtLeast(0))) else emptyList()
         var left=safeLeft+5*d
         for(icon in visibleIcons) {
             for(cutout in cutouts) {

@@ -90,6 +90,9 @@ class MainActivity : Activity() {
         }
         root.addView(Style.text(this,if(AdbStatusBar.connected) "${AdbStatusBar.source} conectado · transparencia real sin root" else "Conecta con Shizuku para activar la transparencia real",12f,Style.muted))
         toggle("Mostrar iconos de la barra Xperia",prefs.showBar) { prefs.showBar=it; rebuildOverlay() }
+        root.addView(Style.button(this,"Iconos visibles en la barra") {
+            startActivity(Intent(this,IconsActivity::class.java))
+        })
         root.addView(Style.text(this,"Al ocultar los iconos, se conserva una franja negra y el gesto de apertura. Con accesibilidad cubre toda la barra original. Para un fondo realmente transparente, conecta con Shizuku. Accesibilidad sola no puede ocultar los iconos de SystemUI.",12f,Style.muted))
         toggle("Ocultar barra de estado del sistema",prefs.hideStatusBar) { prefs.hideStatusBar=it; rebuildOverlay() }
         root.addView(Style.text(this,"Coloca la franja Xperia en la parte superior de la pantalla, alrededor del notch, y cubre los iconos del sistema. Con la superposición por accesibilidad la zona ya queda cubierta; sin ella, la máscara se extiende hasta el borde superior.",12f,Style.muted))
