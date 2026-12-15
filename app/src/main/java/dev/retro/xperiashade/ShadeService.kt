@@ -54,8 +54,18 @@ class ShadeService : Service() {
     }
     /** Called by the inset probe whenever the system status bar visibility changes. */
     private fun systemBarsVisible(visible: Boolean) {
-        if(immersive==!visible) return
-        immersive=!visible
+        // The 1 × 1 probe can deliver a stale first dispatch right after the overlay window
+        // is added — the status bar reported invisible (and zero insets) even though the
+        // system bar is clearly visible — which would strand the strip at alpha=0 with no
+        // further dispatch to correct it. Cross-check the window manager's authoritative
+        // global insets before acting: immersive mode is only entered when both the probe
+        // and the global state agree that the system bar is hidden.
+        val globalVisible=runCatching {
+            wm.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.statusBars())
+        }.getOrDefault(true)
+        val resolved=visible || globalVisible
+        if(immersive==!resolved) return
+        immersive=!resolved
         immersiveRevealed=false
         updateStripState()
     }
@@ -65,7 +75,8 @@ class ShadeService : Service() {
     private fun attachInsetProbe() {
         val probe=object: View(this) {
             override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-                systemBarsVisible(insets.isVisible(WindowInsets.Type.statusBars()))
+                val visible=insets.isVisible(WindowInsets.Type.statusBars())
+                systemBarsVisible(visible)
                 return insets
             }
         }

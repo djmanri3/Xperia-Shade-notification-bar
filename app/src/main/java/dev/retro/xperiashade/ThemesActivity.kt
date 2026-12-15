@@ -60,18 +60,21 @@ class ThemesActivity : Activity() {
             Events.changed()
         }
         content.addView(group)
-        content.addView(Style.text(this,"Barra transparente",14f,Style.muted).apply {
+        // «Fondo de la franja» avoids clashing with the home screen's real-transparency
+        // toggle («Barra Xperia transparente», Shizuku): this only paints the strip
+        // background, it cannot hide SystemUI icons.
+        content.addView(Style.text(this,"Fondo de la franja",14f,Style.muted).apply {
             setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
         })
         val transparent=CheckBox(this).apply {
             id=View.generateViewId()
-            text="Activar barra transparente"
+            text="Fondo completamente transparente"
             textSize=17f; setTextColor(Color.WHITE)
             typeface=Style.font(this@ThemesActivity)
             minHeight=Style.dp(this@ThemesActivity,78)
             setPadding(Style.dp(this@ThemesActivity,14),Style.dp(this@ThemesActivity,8),Style.dp(this@ThemesActivity,20),Style.dp(this@ThemesActivity,8))
             isChecked=prefs.transparent
-            contentDescription="Activar barra transparente"
+            contentDescription="Fondo completamente transparente"
         }
         transparent.setOnCheckedChangeListener { _,isChecked ->
             prefs.transparent=isChecked
@@ -79,8 +82,11 @@ class ThemesActivity : Activity() {
             Events.changed()
         }
         content.addView(transparent,LinearLayout.LayoutParams(-1,-2))
+        content.addView(Style.text(this,"Los iconos quedan sobre el contenido que hay detrás. Para ocultar los iconos reales del sistema está «Barra Xperia transparente» (Shizuku) en la pantalla principal.",12f,Style.muted).apply {
+            setPadding(Style.dp(this@ThemesActivity,18),0,Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12))
+        })
         content.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
-        content.addView(Style.text(this,"Color de fondo de la barra transparente",14f,Style.muted).apply {
+        content.addView(Style.text(this,"Color de fondo de la franja",14f,Style.muted).apply {
             setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
         })
         val group2=RadioGroup(this).apply { orientation=RadioGroup.VERTICAL }
@@ -100,7 +106,9 @@ class ThemesActivity : Activity() {
             }
             group2.addView(radio,RadioGroup.LayoutParams(-1,-2))
             group2.addView(Style.line(this),RadioGroup.LayoutParams(-1,Style.dp(this,1)))
-            if(prefs.transparent) group2.check(radio.id)
+            // Preselect the stored background color; the previous check keyed on
+            // prefs.transparent, which marked the wrong swatch when that was on.
+            if(color==prefs.transparentBg) group2.check(radio.id)
         }
         group2.setOnCheckedChangeListener { _,id ->
             val color=choices2[id] ?: return@setOnCheckedChangeListener
@@ -108,26 +116,6 @@ class ThemesActivity : Activity() {
             ShadeService.instance?.rebuild()
             Events.changed()
         }
-        content.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
-        content.addView(Style.text(this,"Ocultar barra de estado del sistema",14f,Style.muted).apply {
-            setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
-        })
-        val hideStatusBar=CheckBox(this).apply {
-            id=View.generateViewId()
-            text="Ocultar barra de estado del sistema"
-            textSize=17f; setTextColor(Color.WHITE)
-            typeface=Style.font(this@ThemesActivity)
-            minHeight=Style.dp(this@ThemesActivity,78)
-            setPadding(Style.dp(this@ThemesActivity,14),Style.dp(this@ThemesActivity,8),Style.dp(this@ThemesActivity,20),Style.dp(this@ThemesActivity,8))
-            isChecked=prefs.hideStatusBar
-            contentDescription="Ocultar barra de estado del sistema"
-        }
-        hideStatusBar.setOnCheckedChangeListener { _,isChecked ->
-            prefs.hideStatusBar=isChecked
-            ShadeService.instance?.rebuild()
-            Events.changed()
-        }
-        content.addView(hideStatusBar,LinearLayout.LayoutParams(-1,-2))
         content.addView(group2)
         setContentView(root)
     }

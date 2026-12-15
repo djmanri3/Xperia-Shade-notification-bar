@@ -1,6 +1,13 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.18.apk`, versión 1.0.18, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.19.apk`, versión 1.0.19, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.19
+
+- Corrección: la franja Xperia no aparecía tras activarla. La sonda de 1 × 1 px recibía en su primer despacho —unos 11 ms después de añadir la ventana— `statusBars` invisible con insets a cero, aunque la barra del sistema estuviera claramente visible (`dumpsys` confirmaba `statusBars visible=true`). Eso fijaba el modo inmersivo (`alpha=0` de la franja) sin que llegara ningún despacho correctivo, porque el mecanismo de recuperación de 1.0.18 solo se ejecutaba en eventos de pantalla y nunca en la activación inicial.
+- `systemBarsVisible()` cruza ahora la señal de la sonda con los insets globales autoritativos del gestor de ventanas (`currentWindowMetrics.windowInsets.isVisible(statusBars())`): el modo inmersivo solo se activa cuando ambas señales coinciden en que la barra del sistema está oculta. Un despacho inicial obsoleto ya no puede dejar la franja invisible, y una app realmente a pantalla completa sigue oculta la franja con normalidad.
+- Deduplicación de ajustes entre Inicio y Temas: se elimina la opción duplicada «Ocultar barra de estado del sistema» de Temas (se conserva solo en Inicio, con su descripción); la sección de transparencia de Temas pasa a «Fondo de la franja» / «Fondo completamente transparente» con una nota que remite al interruptor de Shizuku de la pantalla de Inicio (son ajustes distintos: `transparentBg` frente a `transparentBar`); los cinco colores de fondo quedan bajo su propia etiqueta; la preselección del fondo se calcula con `transparentBg` en lugar de `transparent`.
+- Verificado en el Samsung SM-F971B con Android 17: tras activar la barra, la franja se dibuja sin necesidad de deslizar (banda superior con un 91 % de píxeles oscuros, `alpha=1.0`, ventana adjunta y mostrada de 1248 × 110 px); la sonda sigue recibiendo el despacho obsoleto pero la verificación global lo neutraliza. **86 comprobaciones aprobadas** en la suite de dispositivo. Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 24 avisos).
 
 ## Actualización 1.0.18
 
