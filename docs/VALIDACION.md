@@ -1,6 +1,13 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.21.apk`, versión 1.0.21, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.22.apk`, versión 1.0.22, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.22
+
+- La pantalla «Temas» se rediseña siguiendo el estilo de la galería de referencia, sobre un fondo negro puro: una lista plana donde cada entrada muestra a la izquierda una previsualización degradada de 72 × 64 dp con esquinas redondeadas (color del tema → 50 % más oscuro; para los colores de fondo, el color exacto con un contorno sutil), en el centro el nombre en negrita y una descripción atenuada, y a la derecha un anillo de 26 dp que marca la selección. La fila elegida se resalta con un panel (`0xff191b1c`) y el anillo en el color del tema (blanco para las filas de color de fondo); las filas no seleccionadas no muestran anillo, como en la referencia.
+- La selección es manual (`pickRow`, `refreshThemeRows`, `refreshBgRows`) sin `RadioGroup`: tocar una fila guarda la preferencia, reconstruye el servicio y repinta ambos grupos; cada fila incluye «, seleccionado» en su `contentDescription` para accesibilidad. El tema se aplica al instante en la franja y en la vista previa del reloj de la pantalla de Inicio.
+- La sección «Fondo de la franja» conserva su tarjeta con la casilla «Fondo completamente transparente», y cada fila de color de fondo muestra su valor hexadecimal (p. ej. `#1a1c1d`).
+- Verificado en el Samsung SM-F971B con Android 17: el anillo se desplaza entre Sapphire y Amber (857 → 856 píxeles coloreados en la zona del anillo, color medio del anillo fiel al tema), el fondo de la fila seleccionada sube a ≈31 frente a ≈5 de las no seleccionadas, la previsualización degradada se pinta (media `[146, 82, 43]` en Quartz), las filas de color de fondo se seleccionan con anillo blanco (Color 3) y ambas selecciones persisten tras forzar el cierre de la app; el tema se propaga a la barra y al reloj de la vista previa (píxeles ámbar en la zona del reloj tras elegir Amber). **86 comprobaciones aprobadas** en la suite de dispositivo. Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 25 avisos; la reescritura eliminó tres avisos `SetTextI18n`).
 
 ## Actualización 1.0.21
 
