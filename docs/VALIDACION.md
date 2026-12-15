@@ -1,6 +1,12 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.24.apk`, versión 1.0.24, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.25.apk`, versión 1.0.25, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.25
+
+- La pantalla «Iconos de la barra» muestra ahora una previsualización viva junto a cada interruptor: la nueva vista `StripPreview` (`StripPreview.kt`) dibuja en una ventana 20 × 20 escalada igual que el `symbol()` de la franja el mismo glifo que la franja dibuja para cada ajuste, reutilizando `StatusGlyphs` para señal móvil, Wi-Fi, Bluetooth, modo avión, silencio, GPS y ahorro de batería, y con dibujos representativos propios para el reloj (esfera con manecillas), la batería (cuerpo, terminal y relleno verde) y los iconos de aplicaciones (dos fichas redondeadas). La previsualización se pinta en blanco mientras el icono está activado y en gris (`0xff888b8c`) mientras está desactivado.
+- `IconsActivity.icon()` coloca la previsualización de 44 dp a la izquierda de cada interruptor (margen de 10 dp) y actualiza su color en cada cambio sin recrear la fila; el contador en vivo «X de 10 iconos visibles en la franja» y las descripciones de accesibilidad se conservan. El texto introductorio avisa de que cada fila muestra una vista previa.
+- Verificado en el Samsung SM-F971B con Android 17: build release 1.0.25 instalada con `adb install -r`, las diez previsualizaciones se dibujan (píxeles brillantes en la zona de cada fila; la fila de batería añade el relleno verde, 1050 píxeles), al alternar «Reloj» la previsualización pasa de blanca a gris (1618 píxeles brillantes → 0) y vuelve, y el contador se actualiza a «9 de 10 iconos visibles en la franja» y de vuelta a «10 de 10». **88 comprobaciones aprobadas** en la suite de dispositivo. Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 25 avisos; el único cambio es el desplazamiento de línea del aviso `SetTextI18n` ya existente).
 
 ## Actualización 1.0.24
 

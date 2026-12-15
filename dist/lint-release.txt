@@ -142,7 +142,7 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
 /home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:44: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
         fun refresh() { counter.text="${visibleCount()} de 10 iconos visibles en la franja" }
                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:47: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:52: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
                 text="$title\n$description"; textSize=16f; setTextColor(Color.WHITE)
                      ~~~~~~~~~~~~~~~~~~~~~~
 /home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:119: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
