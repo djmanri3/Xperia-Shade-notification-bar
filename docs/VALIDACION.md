@@ -1,6 +1,14 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.20.apk`, versión 1.0.20, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.21.apk`, versión 1.0.21, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.21
+
+- Reorganización visual de las pantallas sin cambiar ninguna función: la pantalla de Inicio se agrupa ahora en tarjetas por secciones con cabeceras en versalitas de color de acento —Hero, Activación, Permisos bajo tu control, Cortina, Franja y Ayuda—, separadores solo entre filas y filas de lista uniformes. El texto largo de límites de Android se traslada a un diálogo de ayuda bajo «Ayuda y límites de Android» para no alargar la pantalla. El pie de página lee la versión real del paquete en vez del texto fijado «1.0.18».
+- La ventana «Iconos de la barra» se agrupa en una tarjeta con un contador en vivo («X de 10 iconos visibles en la franja») que se actualiza en cada interruptor; separadores únicamente entre filas.
+- La ventana «Temas» se divide en tres tarjetas con cabeceras del mismo estilo: «Color de los botones activos», «Fondo de la franja» y «Color de fondo de la franja».
+- Nuevo `Style.card`, `Style.gap` y `Style.rowBackground` en `Core.kt` para el estilo compartido de tarjetas.
+- Verificado en el Samsung SM-F971B con Android 17: Inicio muestra las secciones y el contador de iconos funciona en vivo (apagar «Reloj» muestra «9 de 10 iconos visibles en la franja» y al reactivarlo «10 de 10»), la barra se activó tras la reinstalación y la franja quedó dibujada (94 % de píxeles oscuros en la banda superior). **86 comprobaciones aprobadas** en la suite de dispositivo. Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 28 avisos; los dos nuevos son `SetTextI18n` del mismo estilo ya aceptado en Temas e Iconos).
 
 ## Actualización 1.0.20
 

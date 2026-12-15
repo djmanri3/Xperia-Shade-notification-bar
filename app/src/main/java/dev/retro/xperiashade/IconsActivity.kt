@@ -27,18 +27,28 @@ class IconsActivity : Activity() {
         },LinearLayout.LayoutParams(Style.dp(this,56),Style.dp(this,56)))
         header.addView(Style.text(this,"Iconos de la barra",25f))
         root.addView(header,LinearLayout.LayoutParams(-1,-2))
-        val content=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val content=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(Style.dp(this@IconsActivity,16),Style.dp(this@IconsActivity,4),Style.dp(this@IconsActivity,16),Style.dp(this@IconsActivity,24))
+        }
         root.addView(ScrollView(this).apply { addView(content) },LinearLayout.LayoutParams(-1,0,1f))
         content.addView(Style.text(this,"Elige qué iconos se muestran en la franja Xperia. El reloj y la batería forman parte del estilo clásico; desactiva lo que no uses.",13f,Style.muted).apply {
-            setPadding(Style.dp(this@IconsActivity,18),Style.dp(this@IconsActivity,12),Style.dp(this@IconsActivity,18),Style.dp(this@IconsActivity,8))
+            setPadding(Style.dp(this@IconsActivity,4),Style.dp(this@IconsActivity,10),Style.dp(this@IconsActivity,4),Style.dp(this@IconsActivity,14))
         })
-        fun icon(title: String, description: String, value: Boolean, apply: (Boolean) -> Unit) {
-            content.addView(Switch(this).apply {
+        val card=Style.card(this)
+        val counter=Style.text(this,"",13f,Style.accent)
+        card.addView(counter,LinearLayout.LayoutParams(-1,-2).apply {
+            setMargins(Style.dp(this@IconsActivity,14),Style.dp(this@IconsActivity,10),Style.dp(this@IconsActivity,14),0)
+        })
+        fun visibleCount()=listOf(prefs.iconTime,prefs.iconBattery,prefs.iconSignal,prefs.iconWifi,prefs.iconBluetooth,prefs.iconAirplane,prefs.iconRinger,prefs.iconGps,prefs.iconSaver,prefs.iconNotifications).count { it }
+        fun refresh() { counter.text="${visibleCount()} de 10 iconos visibles en la franja" }
+        fun icon(title: String, description: String, value: Boolean, last: Boolean, apply: (Boolean) -> Unit) {
+            card.addView(Switch(this).apply {
                 text="$title\n$description"; textSize=16f; setTextColor(Color.WHITE)
                 typeface=Style.font(this@IconsActivity)
                 minHeight=Style.dp(this@IconsActivity,68)
                 isSingleLine=false
-                setPadding(Style.dp(this@IconsActivity,18),Style.dp(this@IconsActivity,8),Style.dp(this@IconsActivity,20),Style.dp(this@IconsActivity,8))
+                setPadding(Style.dp(this@IconsActivity,14),Style.dp(this@IconsActivity,8),Style.dp(this@IconsActivity,16),Style.dp(this@IconsActivity,8))
                 isChecked=value
                 contentDescription="$title, $description"
                 setOnCheckedChangeListener { _,checked ->
@@ -49,18 +59,20 @@ class IconsActivity : Activity() {
                     Events.changed()
                 }
             },LinearLayout.LayoutParams(-1,-2))
-            content.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
+            if(!last) card.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
         }
-        icon("Reloj","Hora actual en la cabecera de la franja.",prefs.iconTime) { prefs.iconTime=it }
-        icon("Batería y porcentaje","Icono de carga con el nivel y el símbolo ϟ mientras se carga.",prefs.iconBattery) { prefs.iconBattery=it }
-        icon("Señal móvil","Barras de cobertura y la etiqueta de red (3G, 4G, 5G) al usar datos móviles.",prefs.iconSignal) { prefs.iconSignal=it }
-        icon("Wi-Fi","Se muestra cuando la red Wi-Fi está activada.",prefs.iconWifi) { prefs.iconWifi=it }
-        icon("Bluetooth","Se muestra cuando Bluetooth está encendido y tiene permiso.",prefs.iconBluetooth) { prefs.iconBluetooth=it }
-        icon("Modo avión","Solo aparece mientras el modo avión está activo.",prefs.iconAirplane) { prefs.iconAirplane=it }
-        icon("Silencio y vibración","Indica el estado actual del perfil de sonido del teléfono.",prefs.iconRinger) { prefs.iconRinger=it }
-        icon("GPS","Se muestra cuando el proveedor de ubicación está activado.",prefs.iconGps) { prefs.iconGps=it }
-        icon("Ahorro de batería","Se muestra mientras el modo de ahorro de energía está activo.",prefs.iconSaver) { prefs.iconSaver=it }
-        icon("Iconos de aplicaciones","Los iconos de las notificaciones reales en el lado izquierdo.",prefs.iconNotifications) { prefs.iconNotifications=it }
+        icon("Reloj","Hora actual en la cabecera de la franja.",prefs.iconTime,false) { prefs.iconTime=it; refresh() }
+        icon("Batería y porcentaje","Icono de carga con el nivel y el símbolo ϟ mientras se carga.",prefs.iconBattery,false) { prefs.iconBattery=it; refresh() }
+        icon("Señal móvil","Barras de cobertura y la etiqueta de red (3G, 4G, 5G) al usar datos móviles.",prefs.iconSignal,false) { prefs.iconSignal=it; refresh() }
+        icon("Wi-Fi","Se muestra cuando la red Wi-Fi está activada.",prefs.iconWifi,false) { prefs.iconWifi=it; refresh() }
+        icon("Bluetooth","Se muestra cuando Bluetooth está encendido y tiene permiso.",prefs.iconBluetooth,false) { prefs.iconBluetooth=it; refresh() }
+        icon("Modo avión","Solo aparece mientras el modo avión está activo.",prefs.iconAirplane,false) { prefs.iconAirplane=it; refresh() }
+        icon("Silencio y vibración","Indica el estado actual del perfil de sonido del teléfono.",prefs.iconRinger,false) { prefs.iconRinger=it; refresh() }
+        icon("GPS","Se muestra cuando el proveedor de ubicación está activado.",prefs.iconGps,false) { prefs.iconGps=it; refresh() }
+        icon("Ahorro de batería","Se muestra mientras el modo de ahorro de energía está activo.",prefs.iconSaver,false) { prefs.iconSaver=it; refresh() }
+        icon("Iconos de aplicaciones","Los iconos de las notificaciones reales en el lado izquierdo.",prefs.iconNotifications,true) { prefs.iconNotifications=it; refresh() }
+        content.addView(card,LinearLayout.LayoutParams(-1,-2))
+        refresh()
         setContentView(root)
     }
 }

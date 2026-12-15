@@ -136,19 +136,25 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
    actions should ideally be placed in View#performClick as some accessibility
    services invoke performClick when a click action should occur.
 
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:37: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:44: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        fun refresh() { counter.text="${visibleCount()} de 10 iconos visibles en la franja" }
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:44: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        fun refresh() { counter.text="${visibleCount()} de 10 iconos visibles en la franja" }
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:47: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
                 text="$title\n$description"; textSize=16f; setTextColor(Color.WHITE)
                      ~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:42: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:51: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
                 text="${theme.label}\n${theme.description}"; textSize=17f; setTextColor(Color.WHITE)
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:71: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:80: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
             text="Fondo completamente transparente"
                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:97: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:106: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
                 text="Color $index"; textSize=17f; setTextColor(Color.WHITE)
                      ~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:97: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:106: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
                 text="Color $index"; textSize=17f; setTextColor(Color.WHITE)
                       ~~~~~~
 
@@ -188,4 +194,4 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
    the left bitmask. Therefore, you can use gravity="start" rather than
    gravity="left|start".)
 
-0 errors, 26 warnings
+0 errors, 28 warnings

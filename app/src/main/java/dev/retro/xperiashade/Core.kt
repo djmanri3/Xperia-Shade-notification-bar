@@ -29,6 +29,21 @@ object Style {
     fun line(c: Context, color: Int = 0xff414344.toInt()) = View(c).apply {
         setBackgroundColor(color); layoutParams = LinearLayout.LayoutParams(-1, dp(c, 1))
     }
+    /** Dark rounded panel that groups related controls into one visual block. */
+    fun card(c: Context) = LinearLayout(c).apply {
+        orientation = LinearLayout.VERTICAL
+        background = GradientDrawable().apply { setColor(0xff212324.toInt()); cornerRadius = dp(c, 14).toFloat() }
+        setPadding(dp(c, 4), dp(c, 4), dp(c, 4), dp(c, 4))
+    }
+    /** Vertical breathing room between blocks. */
+    fun gap(c: Context, height: Int) = Space(c).apply {
+        layoutParams = LinearLayout.LayoutParams(1, dp(c, height))
+    }
+    /** Pressable list row background shared by home-screen rows. */
+    fun rowBackground(c: Context) = android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_pressed), android.graphics.drawable.ColorDrawable(0xff2c2e2f.toInt()))
+        addState(intArrayOf(), android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+    }
     fun button(c: Context, title: String, action: () -> Unit = {}) = Button(c).apply {
         text = title; isAllCaps = false; setTextColor(Color.WHITE)
         setOnClickListener { action() }; minHeight = dp(c, 48)

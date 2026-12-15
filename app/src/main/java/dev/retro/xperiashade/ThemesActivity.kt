@@ -29,14 +29,23 @@ class ThemesActivity : Activity() {
         root.addView(header,LinearLayout.LayoutParams(-1,-2))
         // Single scroll container: with two weighted scroll views each section only
         // got half of the screen, leaving most themes unreachable without scrolling.
-        val content=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        val content=LinearLayout(this).apply {
+            orientation=LinearLayout.VERTICAL
+            setPadding(Style.dp(this@ThemesActivity,16),Style.dp(this@ThemesActivity,4),Style.dp(this@ThemesActivity,16),Style.dp(this@ThemesActivity,24))
+        }
         root.addView(ScrollView(this).apply { addView(content) },LinearLayout.LayoutParams(-1,0,1f))
-        content.addView(Style.text(this,"Color de los botones activos",14f,Style.muted).apply {
-            setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
-        })
+        fun section(title: String) {
+            content.addView(Style.gap(this,18))
+            content.addView(Style.text(this,title.uppercase(),13f,Style.accent).apply {
+                letterSpacing=.08f
+                setPadding(Style.dp(this@ThemesActivity,4),0,Style.dp(this@ThemesActivity,4),Style.dp(this@ThemesActivity,8))
+            })
+        }
+        section("Color de los botones activos")
+        val themeCard=Style.card(this)
         val group=RadioGroup(this).apply { orientation=RadioGroup.VERTICAL }
         val choices=mutableMapOf<Int,XperiaTheme>()
-        XperiaTheme.entries.forEach { theme ->
+        XperiaTheme.entries.forEachIndexed { index, theme ->
             val radio=RadioButton(this).apply {
                 id=View.generateViewId(); choices[id]=theme
                 text="${theme.label}\n${theme.description}"; textSize=17f; setTextColor(Color.WHITE)
@@ -50,7 +59,7 @@ class ThemesActivity : Activity() {
                 contentDescription="${theme.label}, ${theme.description}"
             }
             group.addView(radio,RadioGroup.LayoutParams(-1,-2))
-            group.addView(Style.line(this),RadioGroup.LayoutParams(-1,Style.dp(this,1)))
+            if(index<XperiaTheme.entries.lastIndex) group.addView(Style.line(this),RadioGroup.LayoutParams(-1,Style.dp(this,1)))
             if(theme==prefs.theme) group.check(radio.id)
         }
         group.setOnCheckedChangeListener { _,id ->
@@ -59,13 +68,13 @@ class ThemesActivity : Activity() {
             ShadeService.instance?.rebuild()
             Events.changed()
         }
-        content.addView(group)
+        themeCard.addView(group,RadioGroup.LayoutParams(-1,-2))
+        content.addView(themeCard,LinearLayout.LayoutParams(-1,-2))
         // «Fondo de la franja» avoids clashing with the home screen's real-transparency
         // toggle («Barra Xperia transparente», Shizuku): this only paints the strip
         // background, it cannot hide SystemUI icons.
-        content.addView(Style.text(this,"Fondo de la franja",14f,Style.muted).apply {
-            setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
-        })
+        section("Fondo de la franja")
+        val bgCard=Style.card(this)
         val transparent=CheckBox(this).apply {
             id=View.generateViewId()
             text="Fondo completamente transparente"
@@ -81,17 +90,17 @@ class ThemesActivity : Activity() {
             ShadeService.instance?.rebuild()
             Events.changed()
         }
-        content.addView(transparent,LinearLayout.LayoutParams(-1,-2))
-        content.addView(Style.text(this,"Los iconos quedan sobre el contenido que hay detrás. Para ocultar los iconos reales del sistema está «Barra Xperia transparente» (Shizuku) en la pantalla principal.",12f,Style.muted).apply {
-            setPadding(Style.dp(this@ThemesActivity,18),0,Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12))
+        bgCard.addView(transparent,LinearLayout.LayoutParams(-1,-2))
+        bgCard.addView(Style.text(this,"Los iconos quedan sobre el contenido que hay detrás. Para ocultar los iconos reales del sistema está «Barra Xperia transparente» (Shizuku) en la pantalla principal.",12f,Style.muted).apply {
+            setPadding(Style.dp(this@ThemesActivity,14),0,Style.dp(this@ThemesActivity,14),Style.dp(this@ThemesActivity,14))
         })
-        content.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
-        content.addView(Style.text(this,"Color de fondo de la franja",14f,Style.muted).apply {
-            setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
-        })
+        content.addView(bgCard,LinearLayout.LayoutParams(-1,-2))
+        section("Color de fondo de la franja")
+        val colorCard=Style.card(this)
         val group2=RadioGroup(this).apply { orientation=RadioGroup.VERTICAL }
         val choices2=mutableMapOf<Int,Int>()
-        listOf(0xff000000.toInt(),0xff1a1c1d.toInt(),0xff262829.toInt(),0xff333536.toInt(),0xff404243.toInt()).forEachIndexed { index, color ->
+        val backgroundColors=listOf(0xff000000.toInt(),0xff1a1c1d.toInt(),0xff262829.toInt(),0xff333536.toInt(),0xff404243.toInt())
+        backgroundColors.forEachIndexed { index, color ->
             val radio=RadioButton(this).apply {
                 id=View.generateViewId(); choices2[id]=color
                 text="Color $index"; textSize=17f; setTextColor(Color.WHITE)
@@ -105,7 +114,7 @@ class ThemesActivity : Activity() {
                 contentDescription="Color de fondo $index"
             }
             group2.addView(radio,RadioGroup.LayoutParams(-1,-2))
-            group2.addView(Style.line(this),RadioGroup.LayoutParams(-1,Style.dp(this,1)))
+            if(index<backgroundColors.lastIndex) group2.addView(Style.line(this),RadioGroup.LayoutParams(-1,Style.dp(this,1)))
             // Preselect the stored background color; the previous check keyed on
             // prefs.transparent, which marked the wrong swatch when that was on.
             if(color==prefs.transparentBg) group2.check(radio.id)
@@ -116,7 +125,8 @@ class ThemesActivity : Activity() {
             ShadeService.instance?.rebuild()
             Events.changed()
         }
-        content.addView(group2)
+        colorCard.addView(group2,RadioGroup.LayoutParams(-1,-2))
+        content.addView(colorCard,LinearLayout.LayoutParams(-1,-2))
         setContentView(root)
     }
 }
