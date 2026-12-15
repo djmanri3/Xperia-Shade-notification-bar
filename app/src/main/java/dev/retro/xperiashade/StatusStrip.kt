@@ -48,7 +48,9 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
     fun applyBackground() {
         val prefs=Prefs(context)
         when {
-            prefs.transparent || prefs.hideStatusBar -> setBackgroundColor(Color.TRANSPARENT)
+            // hideStatusBar keeps an opaque background on purpose: covering the
+            // system bar is how its icons are hidden.
+            prefs.transparent -> setBackgroundColor(Color.TRANSPARENT)
             !prefs.transparentBar -> setBackgroundColor(prefs.transparentBg)
             // With transparentBar, ShadeService.transparent() decides between black
             // and real transparency depending on the Shizuku connection.

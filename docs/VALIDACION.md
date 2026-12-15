@@ -1,6 +1,13 @@
 # Validación de la entrega
 
-14 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.16.apk`, versión 1.0.16, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.17.apk`, versión 1.0.17, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.17
+
+- Corrección: la franja Xperia aparecía por debajo del recorte cuando «Ocultar barra de estado del sistema» estaba activo. El desplazamiento negativo de la ventana (`lp.y = -statusBarHeight`, de 1.0.15) quedaba recortado por el gestor de ventanas — la ventana se clavaba en `[0, 0]–[1248, 220]` — y el contenido se centraba en esos 220 px, en y≈110, bajo el notch de 104 px del dispositivo de pruebas.
+- Con la superposición por accesibilidad la ventana ya cubre toda la altura nativa de la barra del sistema, así que se elimina el desplazamiento y el contenido queda en la parte superior de la pantalla, alrededor del recorte. Sin accesibilidad, la opción ajusta solo los insets de navegación, fija `layoutInDisplayCutoutMode=SHORT_EDGES` y extiende la altura hasta la altura nativa de la barra de estado para cubrirla desde el borde superior.
+- «Ocultar barra de estado del sistema» conserva ahora el fondo opaco: tapar los iconos de SystemUI es justo lo que la oculta; antes se forzaba un fondo transparente.
+- Verificado en el Samsung SM-F971B con Android 17: la ventana pasa a `(0,0)(1248×110)` con `ty=ACCESSIBILITY_OVERLAY` y recorte `always`, y el contenido blanco ocupa las filas y≈34–74 — centrado en la zona de 0–110 px de la barra de estado, alrededor del recorte — en vez de y≈110 bajo el notch. **86 comprobaciones aprobadas** en la suite de dispositivo; la build release instalada confirmó la misma colocación. Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 25 avisos).
 
 ## Actualización 1.0.16
 

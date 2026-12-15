@@ -139,16 +139,19 @@ class ShadeService : Service() {
         val bar=StatusStrip(this,prefs.showBar)
         strip=bar
         val nativeHeight=wm.currentWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
-        val statusBarHeight=wm.currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.statusBars()).top
         // A translucent or shortened mask exposes SystemUI's glyphs underneath.
         // Keep full native height and opacity even when Xperia indicators are hidden.
         val height=if(coveringSystemBar) nativeHeight.coerceAtLeast(Style.dp(this,24))
             else Style.dp(this,if(prefs.showBar) 28 else 8)
         val lp=parameters(height,false)
-        if(prefs.hideStatusBar) {
-            lp.y=-statusBarHeight
-            lp.height+=statusBarHeight
-            bar.setBackgroundColor(Color.TRANSPARENT)
+        if(prefs.hideStatusBar && !coveringSystemBar) {
+            // Hide the system bar by covering it with the strip at the very top.
+            // A negative y offset is clipped by the window manager, which used to
+            // push the content below the notch; extend the inset fit and height
+            // instead. With accessibility the window already spans the system bar.
+            lp.setFitInsetsTypes(WindowInsets.Type.navigationBars())
+            lp.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            lp.height=maxOf(lp.height,nativeHeight)
         }
         var downX=0f; var downY=0f; var opened=false; var eligible=false
         val threshold=Style.dp(this,18)
