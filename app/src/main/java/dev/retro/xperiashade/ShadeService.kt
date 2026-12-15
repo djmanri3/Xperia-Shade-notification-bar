@@ -59,13 +59,53 @@ class ShadeService : Service() {
         immersiveRevealed=false
         updateStripState()
     }
+    /** 1 × 1 px probe that fits only the status-bar insets. Its visibility flag is the
+     * reliable signal that a fullscreen (immersive) app hid the system bars; the window
+     * is untouchable and draws nothing, so it never interferes with the user. */
+    private fun attachInsetProbe() {
+        val probe=object: View(this) {
+            override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+                systemBarsVisible(insets.isVisible(WindowInsets.Type.statusBars()))
+                return insets
+            }
+        }
+        val plp=WindowManager.LayoutParams(1,1,
+            if(coveringSystemBar) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT).apply {
+            gravity=Gravity.TOP or Gravity.START
+            setFitInsetsTypes(WindowInsets.Type.statusBars())
+        }
+        try { wm.addView(probe,plp); insetProbe=probe } catch (_: RuntimeException) { }
+    }
+    /** Forces a fresh insets evaluation when the screen turns on or the keyguard is
+     * dismissed. On some ROMs the probe never receives a new dispatch after the
+     * keyguard transition, which would leave immersive mode stuck and the strip
+     * invisible at alpha=0 until the user swipes down. Re-attaching the probe makes
+     * it receive an initial dispatch; delayed window-metrics checks correct the
+     * state even if the ROM keeps swallowing the dispatch. Each check only acts
+     * while immersive mode is stuck and the window manager still reports the
+     * status bar as visible, so a genuinely fullscreen app is left untouched. */
+    private fun refreshSystemBars() {
+        val old=insetProbe; insetProbe=null
+        if(old!=null && old.isAttachedToWindow) wm.removeViewImmediate(old)
+        attachInsetProbe()
+        for(delay in longArrayOf(500,1500,3000)) handler.postDelayed({
+            val current=strip ?: return@postDelayed
+            if(!screenOn || current.visibility!=View.VISIBLE || !immersive) return@postDelayed
+            val visible=runCatching {
+                wm.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.statusBars())
+            }.getOrDefault(true)
+            if(visible) systemBarsVisible(true)
+        },delay)
+    }
     private val event: () -> Unit = { if(screenOn) { strip?.refresh(); panelHeader?.refresh(); syncTransparency() } }
     private val receiver=object: BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             when(i.action) {
                 Intent.ACTION_SCREEN_OFF -> { screenOn=false; immersiveRevealed=false; closePanel(false); updateStripState() }
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
-                    screenOn=true; updateStripState(); strip?.refresh()
+                    screenOn=true; updateStripState(); strip?.refresh(); refreshSystemBars()
                 }
                 else -> { if(screenOn) { strip?.refresh(); Events.changed() } }
             }
@@ -125,12 +165,18 @@ class ShadeService : Service() {
             softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         }
     }
+    /** Removes a tracked overlay window. Tolerates views the window manager already
+     * dropped, so rebuild() can never leave a stale duplicate strip or probe behind. */
+    private fun detachWindow(view: View?) {
+        view ?: return
+        try { wm.removeViewImmediate(view) } catch (_: RuntimeException) { }
+    }
     fun rebuild() {
         AdbStatusBar.setHidden(false)
         immersiveRevealed=false
         closePanel(false)
-        insetProbe?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; insetProbe=null
-        strip?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; strip=null
+        detachWindow(insetProbe); insetProbe=null
+        detachWindow(strip); strip=null
         if(!canOverlay()) { stopSelf(); return }
         val prefs=Prefs(this)
         val accessibility=PanelAccessibilityService.instance
@@ -179,23 +225,7 @@ class ShadeService : Service() {
         bar.isClickable=false; bar.isFocusable=true
         try { wm.addView(bar,lp); bar.refresh(); updateStripState() }
         catch (_: RuntimeException) { Style.toast(this,"No se pudo mostrar la barra. Revisa el permiso de superposición."); stopSelf() }
-        // 1 × 1 px probe that fits only the status-bar insets. Its visibility flag is the
-        // reliable signal that a fullscreen (immersive) app hid the system bars; the window
-        // is untouchable and draws nothing, so it never interferes with the user.
-        val probe=object: View(this) {
-            override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-                systemBarsVisible(insets.isVisible(WindowInsets.Type.statusBars()))
-                return insets
-            }
-        }
-        val plp=WindowManager.LayoutParams(1,1,
-            if(coveringSystemBar) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT).apply {
-            gravity=Gravity.TOP or Gravity.START
-            setFitInsetsTypes(WindowInsets.Type.statusBars())
-        }
-        try { wm.addView(probe,plp); insetProbe=probe } catch (_: RuntimeException) { }
+        attachInsetProbe()
     }
     fun setPreviewVisible(visible: Boolean) {
         previewVisible=visible
@@ -289,8 +319,8 @@ class ShadeService : Service() {
         AdbStatusBar.setHidden(false)
         if(::cellularMonitor.isInitialized) cellularMonitor.stop()
         handler.removeCallbacksAndMessages(null); closePanel(false)
-        insetProbe?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; insetProbe=null
-        strip?.let { if(it.isAttachedToWindow) wm.removeViewImmediate(it) }; strip=null
+        detachWindow(insetProbe); insetProbe=null
+        detachWindow(strip); strip=null
         Events.remove(event); contentResolver.unregisterContentObserver(settingsObserver)
         unregisterReceiver(receiver)
         getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)

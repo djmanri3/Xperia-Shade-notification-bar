@@ -27,7 +27,11 @@ class ThemesActivity : Activity() {
         },LinearLayout.LayoutParams(Style.dp(this,56),Style.dp(this,56)))
         header.addView(Style.text(this,"Temas",25f))
         root.addView(header,LinearLayout.LayoutParams(-1,-2))
-        root.addView(Style.text(this,"Color de los botones activos",14f,Style.muted).apply {
+        // Single scroll container: with two weighted scroll views each section only
+        // got half of the screen, leaving most themes unreachable without scrolling.
+        val content=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+        root.addView(ScrollView(this).apply { addView(content) },LinearLayout.LayoutParams(-1,0,1f))
+        content.addView(Style.text(this,"Color de los botones activos",14f,Style.muted).apply {
             setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
         })
         val group=RadioGroup(this).apply { orientation=RadioGroup.VERTICAL }
@@ -55,8 +59,8 @@ class ThemesActivity : Activity() {
             ShadeService.instance?.rebuild()
             Events.changed()
         }
-        root.addView(ScrollView(this).apply { addView(group) },LinearLayout.LayoutParams(-1,0,1f))
-        root.addView(Style.text(this,"Barra transparente",14f,Style.muted).apply {
+        content.addView(group)
+        content.addView(Style.text(this,"Barra transparente",14f,Style.muted).apply {
             setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
         })
         val transparent=CheckBox(this).apply {
@@ -74,9 +78,9 @@ class ThemesActivity : Activity() {
             ShadeService.instance?.rebuild()
             Events.changed()
         }
-        root.addView(transparent,LinearLayout.LayoutParams(-1,-2))
-        root.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
-        root.addView(Style.text(this,"Color de fondo de la barra transparente",14f,Style.muted).apply {
+        content.addView(transparent,LinearLayout.LayoutParams(-1,-2))
+        content.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
+        content.addView(Style.text(this,"Color de fondo de la barra transparente",14f,Style.muted).apply {
             setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
         })
         val group2=RadioGroup(this).apply { orientation=RadioGroup.VERTICAL }
@@ -104,8 +108,8 @@ class ThemesActivity : Activity() {
             ShadeService.instance?.rebuild()
             Events.changed()
         }
-        root.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
-        root.addView(Style.text(this,"Ocultar barra de estado del sistema",14f,Style.muted).apply {
+        content.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
+        content.addView(Style.text(this,"Ocultar barra de estado del sistema",14f,Style.muted).apply {
             setPadding(Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,12),Style.dp(this@ThemesActivity,18),Style.dp(this@ThemesActivity,8))
         })
         val hideStatusBar=CheckBox(this).apply {
@@ -123,8 +127,8 @@ class ThemesActivity : Activity() {
             ShadeService.instance?.rebuild()
             Events.changed()
         }
-        root.addView(hideStatusBar,LinearLayout.LayoutParams(-1,-2))
-        root.addView(ScrollView(this).apply { addView(group2) },LinearLayout.LayoutParams(-1,0,1f))
+        content.addView(hideStatusBar,LinearLayout.LayoutParams(-1,-2))
+        content.addView(group2)
         setContentView(root)
     }
 }

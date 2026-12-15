@@ -1,6 +1,14 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.17.apk`, versión 1.0.17, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.18.apk`, versión 1.0.18, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.18
+
+- Corrección: la franja Xperia desaparecía tras bloquear y desbloquear el teléfono y solo reaparecía deslizando hacia abajo. La causa era que, tras la transición del keyguard, la ventana sonda de 1 × 1 px no recibía un nuevo despacho de insets en algunas ROM, y el modo inmersivo quedaba atascado en «oculto» (la franja seguía tocable pero con `alpha=0`).
+- `refreshSystemBars()` vuelve a adjuntar la sonda al recibir `ACTION_SCREEN_ON` y `ACTION_USER_PRESENT`, lo que fuerza un despacho inicial de insets. Además, tres comprobaciones diferidas (500/1500/3000 ms) consultan `WindowManager.currentWindowMetrics.windowInsets.isVisible(statusBars())` y restauran la visibilidad de la franja si la barra del sistema sigue visible. Cada comprobación solo actúa mientras el modo inmersivo esté atascado y la ventana manager informe que la barra es visible, de modo que una app realmente a pantalla completa no se ve afectada.
+- `detachWindow()` centraliza la retirada defensiva de ventanas (try/catch alrededor de `removeViewImmediate`) y se usa en `rebuild()` y `onDestroy()`, evitando duplicados de la franja o la sonda tras reconexiones.
+- Corrección de la pérdida de temas en Temas: el diseño tenía dos `ScrollView` ponderados que repartían la pantalla por mitades y dejaban secciones inaccesibles. Ahora un único `ScrollView` (peso 1) envuelve todas las secciones — los 7 temas, la barra transparente, los colores de fondo y ocultar la barra de estado — en un solo contenedor desplazable.
+- Verificado en el Samsung SM-F971B con Android 17: tras un ciclo completo de bloqueo/desbloqueo (SLEEP → WAKEUP → MENU) la franja vuelve con la oscuridad de la zona superior al 100 % sin necesidad de deslizar; el hash de la ventana sonda cambia en cada `SCREEN_ON`, confirmando la reconexión. En Temas los 7 temas (Quartz, Amber, Emerald, Sapphire, Xperia, Amethyst, Ruby) y todas las secciones son accesibles con un único desplazamiento. **86 comprobaciones aprobadas** en la suite de dispositivo; la build release instalada confirmó 2 ventanas de superposición (franja + sonda, sin duplicados) y el estado «● Barra activa». Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 25 avisos).
 
 ## Actualización 1.0.17
 
