@@ -1,6 +1,14 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.27.apk`, versión 1.0.27, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.28.apk`, versión 1.0.28, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.28
+
+- Corrige los chats de estilo mensajería (WhatsApp y similares): cuando una sola notificación agrupaba varios mensajes de la misma conversación se mostraba únicamente el último. El nuevo `Conversations.kt` parsea `Notification.EXTRA_MESSAGES` y `EXTRA_HISTORIC_MESSAGES` (emisor, texto y hora de cada mensaje, hasta 50).
+- `PanelView`: la fila de la notificación añade una línea atenuada con el recuento de mensajes ocultos (plural nuevo `more_messages`) y la vista de detalles que abre «⋯» muestra la conversación completa (cabecera `conversation_title` y una línea por mensaje con el formato «hora · emisor: texto»). La `contentDescription` incluye el resumen; los grupos heredan el comportamiento al delegar en la misma fábrica de filas.
+- Cadenas nuevas en español e inglés: `conversation_title` y el plural `more_messages` (`res/values/` y `res/values-en/`).
+- Suite de instrumentación en el dispositivo: **96 comprobaciones aprobadas** (92 anteriores + 4 nuevas de conversación: parseo de un `MessagingStyle` sintético con dos emisores, notificación ordinaria sin mensajes, resumen en la fila e historial completo en los detalles).
+- Verificado en el Xiaomi Mi 9T con Android 16 (SDK 36): una notificación `MessagingStyle` real creada con `cmd notification post -S messaging` (conversación «Familia», 3 mensajes de 2 emisores) muestra «2 mensajes más» en la fila y los detalles despliegan la conversación completa con hora y emisor («23:16 · Mamá: ¿Cenas pronto?»…). Build debug/androidTest/release y Lint completados: 0 errores y 21 avisos (sin avisos nuevos). APK release empaquetado en `dist/`.
 
 ## Actualización 1.0.27
 

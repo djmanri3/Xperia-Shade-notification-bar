@@ -82,6 +82,34 @@ class SmokeInstrumentation : Instrumentation() {
                 check(groupView.expanded && created==2); count++
                 ((groupView.getChildAt(1) as android.view.ViewGroup).getChildAt(0)).performClick()
                 check(actions==1); count++
+                // Messaging-style conversations (WhatsApp): a chat collapses several messages
+                // into one notification, so the whole history must stay reachable.
+                val juan=Person.Builder().setName("Juan").build()
+                val ana=Person.Builder().setName("Ana").build()
+                val chat=Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle("Juan").setStyle(
+                    Notification.MessagingStyle(juan)
+                        .addMessage("Hola",1000,juan)
+                        .addMessage("¿Qué tal?",2000,ana)
+                        .addMessage("Todo bien",3000,juan)).build()
+                val parsed=Conversations.messages(chat)
+                check(parsed.map { it.text }==listOf("Hola","¿Qué tal?","Todo bien") &&
+                    parsed.map { it.sender }==listOf("Juan","Ana","Juan") &&
+                    parsed.last().time==3000L) { "Conversation history was not parsed: $parsed" }; count++
+                check(Conversations.messages(Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).build()).isEmpty()); count++
+                lateinit var chatRow: View
+                val panel=PanelView(c,{})
+                chatRow=panel.notification(StatusBarNotification(c.packageName,c.packageName,21,null,
+                    android.os.Process.myUid(),0,0,chat,android.os.Process.myUserHandle(),3000L))
+                val rendered=mutableListOf<String>()
+                fun collect(view: View) {
+                    if(view is android.widget.TextView) rendered.add(view.text.toString())
+                    if(view is android.view.ViewGroup) for(i in 0 until view.childCount) collect(view.getChildAt(i))
+                }
+                collect(chatRow)
+                val more=c.resources.getQuantityString(R.plurals.more_messages,2,2)
+                check(rendered.any { it==more }) { "Row must summarize hidden messages: $rendered" }; count++
+                check(rendered.any { it.endsWith("Juan: Hola") } && rendered.any { it.endsWith("Ana: ¿Qué tal?") } &&
+                    rendered.any { it.endsWith("Juan: Todo bien") }) { "Details must list the whole conversation: $rendered" }; count++
                 // Cover displays can be wider than the old 540 dp cap, especially with
                 // a custom density. Compact presets must not leave side gutters there.
                 val cover=android.graphics.Rect(0,0,1248,2772)

@@ -190,6 +190,13 @@
     <string name="group_expanded_state">Expanded</string>
     <string name="group_collapsed_state">Collapsed</string>
 
+    <!-- Messaging-style conversations (WhatsApp and similar) -->
+    <string name="conversation_title">Conversation</string>
+    <plurals name="more_messages">
+        <item quantity="one">%1$d more message</item>
+        <item quantity="other">%1$d more messages</item>
+    </plurals>
+
     <!-- Media player -->
     <string name="media_player">Player</string>
     <string name="media_player_lower">player</string>

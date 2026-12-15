@@ -80,6 +80,7 @@ En **Aspecto clásico → Temas** se elige el color de los botones activos y del
 - Desliza hacia abajo desde la barra Xperia para abrirlo. Un toque, una pulsación mantenida o un desplazamiento horizontal no abren la cortina. El atajo de accesibilidad y el botón de configuración siguen disponibles como accesos alternativos explícitos.
 - Toca una notificación para enviar su `contentIntent` original.
 - Desliza lateralmente una notificación descartable para borrarla. El gesto funciona sobre toda la fila y no abre la aplicación. Los avisos permanentes vuelven a su sitio; solo desaparecen definitivamente si el sistema confirma el descarte. **⋯** abre detalles, acciones y un botón de descarte accesible. Desliza con dos dedos sobre la fila para mostrar u ocultar esos detalles sin descartarla.
+- Cuando una notificación reúne varios mensajes de la misma conversación (chats al estilo WhatsApp), la fila indica cuántos mensajes quedan ocultos y **⋯** despliega el historial completo con emisor y hora de cada mensaje.
 - **Responder** aparece directamente bajo los avisos que ofrecen `RemoteInput`. Abre un único editor por acción, con texto libre o sugerencias según lo permitido por la app. Cada campo conserva su clave original. Solo **Enviar** transmite la respuesta; la cortina sigue abierta. **Cancelar** cierra el editor sin enviar.
 - El icono de borrado junto al reloj descarta las entradas que Android permite borrar. Las permanentes permanecen.
 - Desliza hacia arriba sobre la cortina o su tirador inferior para cerrarla. La ventana termina por encima de la barra de navegación y de la zona obligatoria de gestos, con 8 dp adicionales de separación; se conserva ese espacio aunque Android oculte la barra. Si la lista es larga, primero se desplazan las notificaciones; al llegar a su final, el siguiente gesto ascendente cierra la cortina. El brillo y los campos de respuesta conservan sus propios gestos. También puedes tocar el tirador o usar Atrás. Si el panel es más estrecho que la pantalla, puedes tocar fuera.
@@ -97,7 +98,7 @@ export ANDROID_HOME=/ruta/al/Android/Sdk
 # Alternativa: sdk.dir=/ruta/al/Android/Sdk en local.properties
 ./gradlew :app:assembleRelease :app:lintRelease
 mkdir -p dist
-cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.27.apk
+cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.28.apk
 ```
 
 Gradle Wrapper 9.3.1 y Android Gradle Plugin 9.1.1, con Kotlin integrado en AGP. Android Studio puede importar la carpeta raíz. Para distribuir actualizaciones a terceros, configura una clave privada de producción y conserva esa misma clave en versiones posteriores; la configuración actual usa `signingConfigs.debug` de forma explícita.

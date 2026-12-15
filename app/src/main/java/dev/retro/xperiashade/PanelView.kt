@@ -282,7 +282,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             gravity=Gravity.CENTER; setPadding(Style.dp(context,20),Style.dp(context,25),Style.dp(context,20),Style.dp(context,25))
         })
     }
-    private fun notification(sbn: StatusBarNotification): View {
+    internal fun notification(sbn: StatusBarNotification): View {
         val c=context; val n=sbn.notification
         var detail: View?=null
         // openDetails is the source of truth, so a rebuild restores an open detail instead
@@ -307,10 +307,15 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         val appName=try { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(sbn.packageName,0)).toString() } catch (_: Exception) { sbn.packageName }
         val title=n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.take(512) ?: appName
         val body=(n.extras.getCharSequence(Notification.EXTRA_TEXT) ?: n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString()?.take(4000) ?: ""
+        // Chat apps collapse several messages into one notification; summarize how many
+        // more stay hidden until the details are opened.
+        val extraCount=Conversations.messages(n).size-1
+        val more=if(extraCount>0) c.resources.getQuantityString(R.plurals.more_messages,extraCount,extraCount) else null
         content.addView(Style.text(c,title,17f).apply { typeface=Style.font(c,"Bold"); maxLines=2; ellipsize=TextUtils.TruncateAt.END })
         content.addView(Style.text(c,body,13f).apply { maxLines=3; ellipsize=TextUtils.TruncateAt.END })
+        if(more!=null) content.addView(Style.text(c,more,12f,Style.muted).apply { maxLines=1; ellipsize=TextUtils.TruncateAt.END })
         main.addView(content,LayoutParams(0,-2,1f))
-        main.contentDescription="$appName. $title. $body"
+        main.contentDescription="$appName. $title. $body${if(more!=null) ". $more" else ""}"
         main.setOnClickListener { if(Launch.pending(c,n.contentIntent)) close() }
         row.addView(main,LayoutParams(-1,-2))
         val actions=n.actions.orEmpty()
@@ -326,6 +331,12 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             if(sbn.key in openDetails) detail.visibility=View.VISIBLE
             val full=n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.take(8000)
             if(!full.isNullOrBlank()) detail.addView(Style.text(c,full,14f))
+            // Chat apps hide the rest of the conversation; show the full history here.
+            val conversation=Conversations.messages(n)
+            if(conversation.size>1) {
+                detail.addView(Style.text(c,c.getString(R.string.conversation_title),12f,Style.muted))
+                conversation.forEach { detail.addView(Style.text(c,Conversations.line(c,it),13f).apply { maxLines=3; ellipsize=TextUtils.TruncateAt.END }) }
+            }
             val actionLine=LinearLayout(c).apply { orientation=HORIZONTAL }
             for(action in actions) {
                 val editor=replies[action]

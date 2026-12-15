@@ -191,6 +191,13 @@
     <string name="group_expanded_state">Desplegado</string>
     <string name="group_collapsed_state">Colapsado</string>
 
+    <!-- Conversaciones de estilo mensajería (WhatsApp y similares) -->
+    <string name="conversation_title">Conversación</string>
+    <plurals name="more_messages">
+        <item quantity="one">%1$d mensaje más</item>
+        <item quantity="other">%1$d mensajes más</item>
+    </plurals>
+
     <!-- Reproductor multimedia -->
     <string name="media_player">Reproductor</string>
     <string name="media_player_lower">reproductor</string>
