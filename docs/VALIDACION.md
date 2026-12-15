@@ -1,6 +1,12 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.23.apk`, versión 1.0.23, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.24.apk`, versión 1.0.24, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.24
+
+- Los botones de acción de las notificaciones se rediseñan como píldoras redondeadas: relleno suave (`0xff26282a`, más oscuro al pulsar), texto de 14 sp centrado, altura mínima de 40 dp, acolchado lateral de 18 dp y ripple del color del tema. Se eliminan los fondos planos anteriores y la animación `stateListAnimator` heredada.
+- `Style.actionButton` (`Core.kt`) adopta el nuevo estilo con texto en el color del tema; el nuevo `Style.dismissButton` añade la variante destructiva de píldora rojiza (`0x33ef5350` sobre el fondo del panel, texto `0xffff8a80`) para «Descartar». Se aplican a las acciones de detalle del panel, al botón «Responder» de las respuestas en línea (y sus botones «Enviar»/«Cancelar»), y al aviso de «Permitir acceso a notificaciones»; se añade separación de 8 dp entre acciones para que las píldoras no se toquen.
+- Verificado en el Samsung SM-F971B con Android 17: build release 1.0.24 instalada con `adb install -r`, panel abierto con notificaciones reales (incluido Telegram con acción «Responder»), detalles expandidos y botones renderizados con el nuevo estilo confirmado en el dispositivo por el usuario. **88 comprobaciones aprobadas** en la suite de dispositivo. Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 25 avisos, idéntico a 1.0.23 — el nuevo código no añade avisos).
 
 ## Actualización 1.0.23
 

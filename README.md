@@ -96,7 +96,7 @@ export ANDROID_HOME=/ruta/al/Android/Sdk
 # Alternativa: sdk.dir=/ruta/al/Android/Sdk en local.properties
 ./gradlew :app:assembleRelease :app:lintRelease
 mkdir -p dist
-cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.23.apk
+cp app/build/outputs/apk/release/app-release.apk dist/XperiaShade-1.0.24.apk
 ```
 
 Gradle Wrapper 9.3.1 y Android Gradle Plugin 9.1.1, con Kotlin integrado en AGP. Android Studio puede importar la carpeta raíz. Para distribuir actualizaciones a terceros, configura una clave privada de producción y conserva esa misma clave en versiones posteriores; la configuración actual usa `signingConfigs.debug` de forma explícita.

@@ -48,13 +48,33 @@ object Style {
         text = title; isAllCaps = false; setTextColor(Color.WHITE)
         setOnClickListener { action() }; minHeight = dp(c, 48)
     }
-    fun actionButton(c: Context, title: String, action: () -> Unit = {}) = button(c,title,action).apply {
-        typeface=font(c)
-        setTextColor(Prefs(c).theme.color)
-        background=android.graphics.drawable.StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_pressed),android.graphics.drawable.ColorDrawable(0xff303030.toInt()))
-            addState(intArrayOf(),android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+    /** Rounded pill with a soft fill, pressed feedback and an accent ripple, for notification actions. */
+    private fun chipSurface(c: Context, fill: Int, pressed: Int, ripple: Int): android.graphics.drawable.RippleDrawable {
+        fun shape(color: Int)=GradientDrawable().apply { cornerRadius=dp(c,20).toFloat(); setColor(color) }
+        val states=android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed),shape(pressed))
+            addState(intArrayOf(),shape(fill))
         }
+        return android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(Color.argb(56,Color.red(ripple),Color.green(ripple),Color.blue(ripple))), states, null)
+    }
+    fun actionButton(c: Context, title: String, action: () -> Unit = {}) = button(c,title,action).apply {
+        val theme=Prefs(c).theme.color
+        typeface=font(c); textSize=14f
+        setTextColor(theme)
+        background=chipSurface(c,0xff26282a.toInt(),0xff313437.toInt(),theme)
+        stateListAnimator=null
+        minHeight=dp(c,40); minWidth=dp(c,64)
+        setPadding(dp(c,18),0,dp(c,18),0); gravity=Gravity.CENTER
+    }
+    /** Destructive action button (dismiss a notification), with a red-tinted pill. */
+    fun dismissButton(c: Context, title: String, action: () -> Unit = {}) = button(c,title,action).apply {
+        typeface=font(c); textSize=14f
+        setTextColor(0xffff8a80.toInt())
+        background=chipSurface(c,0x33ef5350,0x52ef5350,0xef5350)
+        stateListAnimator=null
+        minHeight=dp(c,40); minWidth=dp(c,64)
+        setPadding(dp(c,18),0,dp(c,18),0); gravity=Gravity.CENTER
     }
     fun toast(c: Context, text: String) = Toast.makeText(c, text, Toast.LENGTH_LONG).show()
 }

@@ -260,7 +260,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             list.addView(note); empty("Vista previa · no contiene notificaciones del sistema")
         } else if(!Notifications.connected) {
             empty("Activa el acceso a notificaciones para verlas aquí")
-            list.addView(Style.button(context,"Permitir acceso a notificaciones") { Launch.settings(context,Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) })
+            list.addView(Style.actionButton(context,"Permitir acceso a notificaciones") { Launch.settings(context,Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) })
         } else {
             val media=MediaSessions.current(context)
             if(media!=null) list.addView(MediaCardView(context,media,close))
@@ -329,14 +329,14 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             val actionLine=LinearLayout(c).apply { orientation=HORIZONTAL }
             for(action in actions) {
                 val editor=replies[action]
-                val button=Style.button(c,action.title?.toString() ?: "Acción") {
+                val button=Style.actionButton(c,action.title?.toString() ?: "Acción") {
                     if(editor!=null) editor.open()
                     else if(Launch.pending(c,action.actionIntent)) close()
                 }
-                actionLine.addView(button,LayoutParams(-2,-2))
+                actionLine.addView(button,LayoutParams(-2,-2).apply { marginEnd=Style.dp(c,8) })
             }
             detail.addView(HorizontalScrollView(c).apply { addView(actionLine) })
-            if(sbn.isClearable) detail.addView(Style.button(c,"Descartar") { NotificationBridge.instance?.dismiss(sbn) })
+            if(sbn.isClearable) detail.addView(Style.dismissButton(c,"Descartar") { NotificationBridge.instance?.dismiss(sbn) })
             row.addView(detail)
             expand.setOnClickListener { toggleDetail() }
         }
