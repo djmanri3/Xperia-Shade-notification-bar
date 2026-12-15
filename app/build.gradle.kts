@@ -7,8 +7,8 @@ android {
         applicationId = "dev.retro.xperiashade"
         minSdk = 31
         targetSdk = 37
-        versionCode = 27
-        versionName = "1.0.26"
+        versionCode = 28
+        versionName = "1.0.27"
         testInstrumentationRunner = "dev.retro.xperiashade.SmokeInstrumentation"
     }
     buildTypes {

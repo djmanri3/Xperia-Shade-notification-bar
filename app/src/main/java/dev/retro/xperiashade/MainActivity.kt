@@ -40,8 +40,8 @@ class MainActivity : Activity() {
         frame.addView(scroll,FrameLayout.LayoutParams(resources.displayMetrics.widthPixels.coerceAtMost(Style.dp(this@MainActivity,680)),-1,Gravity.CENTER_HORIZONTAL))
         setContentView(frame)
         // ---- Encabezado y vista previa ----
-        root.addView(Style.text(this,"XPERIA SHADE",27f).apply { letterSpacing=.12f })
-        root.addView(Style.text(this,"El panel de 2013, en tu Android",14f,Style.accent))
+        root.addView(Style.text(this,getString(R.string.main_hero_title),27f).apply { letterSpacing=.12f })
+        root.addView(Style.text(this,getString(R.string.main_hero_subtitle),14f,Style.accent))
         root.addView(Style.gap(this,14))
         val hero=Style.card(this)
         val miniature=LinearLayout(this).apply {
@@ -52,121 +52,121 @@ class MainActivity : Activity() {
         miniature.addView(Style.text(this,"11:46",29f,prefs.theme.color))
         miniature.addView(Style.text(this,"  Monday\n  August 12, 2013",11f))
         hero.addView(miniature,LinearLayout.LayoutParams(-1,Style.dp(this@MainActivity,58)))
-        hero.addView(Style.text(this,"Referencia Xperia Z · Jelly Bean 4.2",12f,Style.muted).apply {
+        hero.addView(Style.text(this,getString(R.string.main_hero_note),12f,Style.muted).apply {
             gravity=Gravity.CENTER_HORIZONTAL; setPadding(0,Style.dp(this@MainActivity,10),0,0)
         })
-        hero.addView(Style.button(this,"Vista previa del diseño") { startActivity(Intent(this,PanelActivity::class.java).putExtra("preview",true)) })
-        hero.addView(Style.button(this,"Abrir mis notificaciones") { Launch.panel(this) })
+        hero.addView(Style.button(this,getString(R.string.main_preview_button)) { startActivity(Intent(this,PanelActivity::class.java).putExtra("preview",true)) })
+        hero.addView(Style.button(this,getString(R.string.main_open_notifications)) { Launch.panel(this) })
         root.addView(hero,LinearLayout.LayoutParams(-1,-2))
         // ---- Activación ----
-        section("Activación")
+        section(getString(R.string.section_activation))
         val isRunning=ShadeService.instance!=null
         val activation=Style.card(this)
-        activation.addView(Style.text(this,if(isRunning) "● Barra activa" else "○ Barra desactivada",16f,if(isRunning) Style.accent else Style.muted).apply {
+        activation.addView(Style.text(this,if(isRunning) getString(R.string.state_bar_active) else getString(R.string.state_bar_inactive),16f,if(isRunning) Style.accent else Style.muted).apply {
             setPadding(Style.dp(this@MainActivity,12),Style.dp(this@MainActivity,12),Style.dp(this@MainActivity,12),0)
         })
-        activation.addView(Style.button(this,if(isRunning) "Desactivar barra Xperia" else "Activar barra Xperia") {
+        activation.addView(Style.button(this,if(isRunning) getString(R.string.main_disable_bar) else getString(R.string.main_enable_bar)) {
             if(isRunning) { prefs.enabled=false; stopService(Intent(this,ShadeService::class.java)); root.postDelayed({build()},200) }
             else if(!Settings.canDrawOverlays(this) && !(prefs.overSystem && PanelAccessibilityService.instance!=null)) {
-                explain("Mostrar sobre otras aplicaciones","Permite dibujar la barra Xperia y el panel encima de otras apps. Android conservará su barra y sus protecciones. Puedes revocarlo cuando quieras.") {
+                explain(getString(R.string.explain_overlay_title),getString(R.string.explain_overlay_message)) {
                     Launch.settings(this,Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName"))
                 }
             } else {
                 prefs.enabled=true
                 try { startForegroundService(Intent(this,ShadeService::class.java)); root.postDelayed({build()},300) }
-                catch (_: RuntimeException) { prefs.enabled=false; Style.toast(this,"No se pudo iniciar. Vuelve a abrir la app y comprueba el permiso de superposición.") }
+                catch (_: RuntimeException) { prefs.enabled=false; Style.toast(this,getString(R.string.main_activation_failed)) }
             }
         })
         activation.addView(Style.text(this,if(ShadeService.instance?.coveringSystemBar==true)
-            "La barra Xperia se muestra sobre la barra original. Desliza desde ella para abrir la cortina. También se ve sobre la pantalla de bloqueo sin abrir el panel."
-            else "Desliza desde la franja Xperia situada debajo de la barra del sistema. Activa accesibilidad y ‘Superponer barra original’ para mostrarla sobre la barra nativa.",13f,Style.muted).apply {
+            getString(R.string.main_activation_note_covering)
+            else getString(R.string.main_activation_note_underbar),13f,Style.muted).apply {
             setPadding(Style.dp(this@MainActivity,12),Style.dp(this@MainActivity,10),Style.dp(this@MainActivity,12),Style.dp(this@MainActivity,12))
         })
         root.addView(activation,LinearLayout.LayoutParams(-1,-2))
         // ---- Permisos ----
-        section("Permisos bajo tu control")
+        section(getString(R.string.section_permissions))
         val permissions=Style.card(this)
-        permissionRow(permissions,"Superposición",Settings.canDrawOverlays(this),false) { Launch.settings(this,Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")) }
-        permissionRow(permissions,"Notificaciones reales",getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(ComponentName(this,NotificationBridge::class.java)),false) {
-            explain("Acceso a notificaciones","Xperia Shade podrá ver el texto y las acciones que Android comparta de tus notificaciones. Se procesan solo en memoria; no se guardan ni se transmiten. Puedes retirar el acceso en Ajustes.") { Launch.settings(this,Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
+        permissionRow(permissions,getString(R.string.perm_overlay),Settings.canDrawOverlays(this),false) { Launch.settings(this,Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")) }
+        permissionRow(permissions,getString(R.string.perm_notifications),getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(ComponentName(this,NotificationBridge::class.java)),false) {
+            explain(getString(R.string.explain_notifications_title),getString(R.string.explain_notifications_message)) { Launch.settings(this,Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }
         }
-        permissionRow(permissions,"Modificar brillo y rotación",Settings.System.canWrite(this),false) { Launch.settings(this,Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:$packageName")) }
-        permissionRow(permissions,"Estado de Bluetooth",checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED,false) { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT),3) }
-        if(Build.VERSION.SDK_INT>=33) permissionRow(permissions,"Aviso de barra activa",checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED,false) { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),4) }
-        permissionRow(permissions,"Accesibilidad · superponer barra original",PanelAccessibilityService.instance!=null,true) {
-            explain("Barra sobre la original","Permite dibujar la barra Xperia y la cortina por encima de la barra nativa mediante una superposición de accesibilidad. También habilita el atajo de accesibilidad. No lee la pantalla, no pulsa controles ni cambia permisos. Puedes desactivarlo en Ajustes cuando quieras.") { Launch.settings(this,Settings.ACTION_ACCESSIBILITY_SETTINGS) }
+        permissionRow(permissions,getString(R.string.perm_write_settings),Settings.System.canWrite(this),false) { Launch.settings(this,Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:$packageName")) }
+        permissionRow(permissions,getString(R.string.perm_bluetooth),checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED,false) { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT),3) }
+        if(Build.VERSION.SDK_INT>=33) permissionRow(permissions,getString(R.string.perm_post_notifications),checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED,false) { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),4) }
+        permissionRow(permissions,getString(R.string.perm_accessibility),PanelAccessibilityService.instance!=null,true) {
+            explain(getString(R.string.explain_accessibility_title),getString(R.string.explain_accessibility_message)) { Launch.settings(this,Settings.ACTION_ACCESSIBILITY_SETTINGS) }
         }
         root.addView(permissions,LinearLayout.LayoutParams(-1,-2))
         // ---- Cortina: diseño y comportamiento del panel ----
-        section("Cortina Xperia")
+        section(getString(R.string.section_curtain))
         val curtain=Style.card(this)
-        listRow(curtain,"Temas","Color de los botones activos y del reloj",prefs.theme.label) {
+        listRow(curtain,getString(R.string.row_themes),getString(R.string.row_themes_subtitle),prefs.theme.label) {
             startActivity(Intent(this,ThemesActivity::class.java))
         }
         divider(curtain)
-        toggleRow(curtain,"Cuadrícula 4.2 · dos filas de cinco",null,prefs.classicGrid) { prefs.classicGrid=it; rebuildOverlay() }
+        toggleRow(curtain,getString(R.string.row_classic_grid),null,prefs.classicGrid) { prefs.classicGrid=it; rebuildOverlay() }
         divider(curtain)
-        curtain.addView(Style.text(this,"Fondo del panel · ${prefs.opacity}% de opacidad",14f,Style.muted).apply {
+        curtain.addView(Style.text(this,getString(R.string.curtain_opacity,prefs.opacity),14f,Style.muted).apply {
             setPadding(Style.dp(this@MainActivity,12),Style.dp(this@MainActivity,14),Style.dp(this@MainActivity,12),Style.dp(this@MainActivity,2))
         })
         curtain.addView(SeekBar(this).apply {
-            max=30; progress=prefs.opacity-70; contentDescription="Opacidad del fondo, de 70 a 100 por ciento"
+            max=30; progress=prefs.opacity-70; contentDescription=getString(R.string.curtain_opacity_desc)
             setOnSeekBarChangeListener(object: SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { if(user) prefs.opacity=p+70 }
                 override fun onStartTrackingTouch(s: SeekBar?) { }
                 override fun onStopTrackingTouch(s: SeekBar?) { rebuildOverlay() }
             })
         },LinearLayout.LayoutParams(-1,-2).apply { setMargins(Style.dp(this@MainActivity,8),0,Style.dp(this@MainActivity,8),0) })
-        curtain.addView(Style.text(this,"Alineación para pantallas grandes o plegables",14f,Style.muted).apply {
+        curtain.addView(Style.text(this,getString(R.string.curtain_alignment),14f,Style.muted).apply {
             setPadding(Style.dp(this@MainActivity,12),Style.dp(this@MainActivity,14),Style.dp(this@MainActivity,12),0)
         })
-        curtain.addView(select(arrayOf("Centro","Izquierda","Derecha"),prefs.side) { prefs.side=it; rebuildOverlay() })
-        curtain.addView(Style.text(this,"Ancho en pantallas grandes · pantalla plegada a ancho completo",14f,Style.muted).apply {
+        curtain.addView(select(arrayOf(getString(R.string.align_center),getString(R.string.align_left),getString(R.string.align_right)),prefs.side) { prefs.side=it; rebuildOverlay() })
+        curtain.addView(Style.text(this,getString(R.string.curtain_width),14f,Style.muted).apply {
             setPadding(Style.dp(this@MainActivity,12),Style.dp(this@MainActivity,14),Style.dp(this@MainActivity,12),0)
         })
-        curtain.addView(select(arrayOf("Automático · hasta 540 dp","Compacto · 360 dp","Mediano · 480 dp"),when(prefs.width){360->1;480->2;else->0}) {
+        curtain.addView(select(arrayOf(getString(R.string.width_auto),getString(R.string.width_compact),getString(R.string.width_medium)),when(prefs.width){360->1;480->2;else->0}) {
             prefs.width=when(it){1->360;2->480;else->0}; rebuildOverlay()
         })
         root.addView(curtain,LinearLayout.LayoutParams(-1,-2))
         // ---- Franja: iconos, transparencia y superposición ----
-        section("Franja Xperia")
+        section(getString(R.string.section_bar))
         val bar=Style.card(this)
-        toggleRow(bar,"Mostrar iconos de la barra Xperia",null,prefs.showBar) { prefs.showBar=it; rebuildOverlay() }
+        toggleRow(bar,getString(R.string.row_show_icons),null,prefs.showBar) { prefs.showBar=it; rebuildOverlay() }
         divider(bar)
-        listRow(bar,"Iconos visibles en la barra","Elige qué iconos se muestran en la franja",null) {
+        listRow(bar,getString(R.string.row_icons_visible),getString(R.string.row_icons_visible_subtitle),null) {
             startActivity(Intent(this,IconsActivity::class.java))
         }
         divider(bar)
-        toggleRow(bar,"Barra Xperia transparente","Requiere Shizuku para la transparencia real",prefs.transparentBar) {
+        toggleRow(bar,getString(R.string.row_transparent_bar),getString(R.string.row_transparent_bar_subtitle),prefs.transparentBar) {
             if(it && (!AdbStatusBar.connected || PanelAccessibilityService.instance==null || !prefs.overSystem)) {
                 startActivity(Intent(this,ShizukuActivity::class.java))
                 root.post { build() }
             } else { prefs.transparentBar=it; rebuildOverlay() }
         }
         divider(bar)
-        listRow(bar,"Shizuku · conectar sin Python","Transparencia real sobre la barra nativa",if(AdbStatusBar.connected) "Conectado" else "Desconectado") {
+        listRow(bar,getString(R.string.row_shizuku),getString(R.string.row_shizuku_subtitle),if(AdbStatusBar.connected) getString(R.string.state_connected) else getString(R.string.state_disconnected)) {
             startActivity(Intent(this,ShizukuActivity::class.java))
         }
         divider(bar)
-        toggleRow(bar,"Superponer barra original","Requiere el servicio de accesibilidad",prefs.overSystem) { prefs.overSystem=it; rebuildOverlay(); build() }
+        toggleRow(bar,getString(R.string.row_over_system),getString(R.string.row_over_system_subtitle),prefs.overSystem) { prefs.overSystem=it; rebuildOverlay(); build() }
         divider(bar)
-        toggleRow(bar,"Ocultar barra de estado del sistema","Coloca la franja arriba y cubre los iconos del sistema",prefs.hideStatusBar) { prefs.hideStatusBar=it; rebuildOverlay() }
+        toggleRow(bar,getString(R.string.row_hide_status_bar),getString(R.string.row_hide_status_bar_subtitle),prefs.hideStatusBar) { prefs.hideStatusBar=it; rebuildOverlay() }
         divider(bar)
-        toggleRow(bar,"Mostrar deslizador de brillo al abrir",null,prefs.brightness) { prefs.brightness=it; rebuildOverlay() }
+        toggleRow(bar,getString(R.string.row_brightness_slider),null,prefs.brightness) { prefs.brightness=it; rebuildOverlay() }
         root.addView(bar,LinearLayout.LayoutParams(-1,-2))
-        root.addView(Style.text(this,"Al ocultar los iconos, se conserva una franja negra y el gesto de apertura. Con accesibilidad cubre toda la barra original. Accesibilidad sola no puede ocultar los iconos de SystemUI.",12f,Style.muted).apply {
+        root.addView(Style.text(this,getString(R.string.main_icons_note),12f,Style.muted).apply {
             setPadding(Style.dp(this@MainActivity,4),Style.dp(this@MainActivity,10),Style.dp(this@MainActivity,4),0)
         })
         // ---- Ayuda ----
-        section("Ayuda")
+        section(getString(R.string.section_help))
         val help=Style.card(this)
-        listRow(help,"Ayuda y límites de Android","Gestos, atajos y restricciones del sistema",null) { showHelp() }
+        listRow(help,getString(R.string.row_help_title),getString(R.string.row_help_subtitle),null) { showHelp() }
         divider(help)
-        listRow(help,"Crear notificación de prueba","Envía un aviso de prueba al panel",null) { testNotification() }
+        listRow(help,getString(R.string.row_test_notification),getString(R.string.row_test_notification_subtitle),null) { testNotification() }
         root.addView(help,LinearLayout.LayoutParams(-1,-2))
         @Suppress("DEPRECATION")
         val version=try { packageManager.getPackageInfo(packageName,0).versionName } catch (_: Exception) { null }
-        root.addView(Style.text(this,"Sin Internet, publicidad ni analítica. Recreación independiente: no es una aplicación oficial de Sony."+(if(version!=null) " Versión $version" else "")+" · Android 12+ · target Android 17 (API 37).",12f,Style.muted).apply {
+        root.addView(Style.text(this,getString(R.string.main_footer,if(version!=null) getString(R.string.version_suffix,version) else ""),12f,Style.muted).apply {
             setPadding(Style.dp(this@MainActivity,4),Style.dp(this@MainActivity,16),Style.dp(this@MainActivity,4),0)
         })
         building=false
@@ -203,7 +203,7 @@ class MainActivity : Activity() {
         row.addView(Style.text(this,if(allowed) "✓" else "○",16f,if(allowed) Style.accent else Style.muted).apply {
             layoutParams=LinearLayout.LayoutParams(-2,-2)
             setPadding(Style.dp(this@MainActivity,8),0,0,0)
-            contentDescription=if(allowed) "$title, concedido" else "$title, pendiente"
+            contentDescription=getString(if(allowed) R.string.perm_granted else R.string.perm_pending,title)
         })
         row.setOnClickListener { ShadeService.instance?.closePanel(false); action() }
         parent.addView(row,LinearLayout.LayoutParams(-1,-2))
@@ -236,27 +236,27 @@ class MainActivity : Activity() {
         }
     }
     private fun showHelp() {
-        val body=Style.text(this,"• Toca Wi-Fi para usar su interruptor del sistema. Android moderno impide cambiarlo silenciosamente.\n• Toca Bluetooth para alternarlo en Android 12; en Android 13+ se pide confirmación del sistema, si el fabricante la admite. Si no, se abren sus ajustes.\n• Mantén pulsado un ajuste rápido para abrir sus ajustes completos.\n• La cobertura muestra la intensidad real de la suscripción predeterminada. Una cruz indica ausencia de servicio o información no disponible. Bluetooth solo aparece cuando está encendido y tiene permiso.\n• Backlight abre el brillo. A alterna el modo automático. Brillo y rotación requieren modificar ajustes.\n• Sound alterna sonido y vibración. Si Android o el fabricante lo impiden, se abre Ajustes.\n• Los avisos de una misma aplicación se agrupan en una fila desplegable. Toca su cabecera para verlos.\n• Desliza una notificación a un lado para descartarla; Responder aparece directamente si la aplicación admite respuestas; ⋯ muestra acciones y descarte. Las permanentes no se borran.\n• El botón Settings abre los ajustes del teléfono; mantenlo pulsado para volver a esta aplicación.\n• Android puede ocultar contenido sensible o bloquear superposiciones en pantallas protegidas.\n• Algunos fabricantes requieren permitir actividad en segundo plano. Tras reiniciar, abre la aplicación y activa la barra.\n• En APK descargados, Android puede exigir habilitar ‘Permitir ajustes restringidos’ en la información de la app para activar los servicios.",14f,Style.muted).apply {
+        val body=Style.text(this,getString(R.string.help_body),14f,Style.muted).apply {
             setPadding(Style.dp(this@MainActivity,24),Style.dp(this@MainActivity,4),Style.dp(this@MainActivity,24),Style.dp(this@MainActivity,4))
         }
-        AlertDialog.Builder(this).setTitle("Ayuda y límites de Android")
+        AlertDialog.Builder(this).setTitle(R.string.row_help_title)
             .setView(ScrollView(this).apply { addView(body) })
-            .setPositiveButton("Cerrar",null).show()
+            .setPositiveButton(R.string.action_close,null).show()
     }
     private fun rebuildOverlay() { if(ShadeService.instance!=null) startService(Intent(this,ShadeService::class.java).setAction(ShadeService.REBUILD)) }
     private fun explain(title: String, message: String, action: () -> Unit) {
-        AlertDialog.Builder(this).setTitle(title).setMessage(message).setNegativeButton("Cancelar",null).setPositiveButton("Continuar") { _, _ -> action() }.show()
+        AlertDialog.Builder(this).setTitle(title).setMessage(message).setNegativeButton(R.string.action_cancel,null).setPositiveButton(R.string.action_continue) { _, _ -> action() }.show()
     }
     private fun testNotification() {
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),4); return
         }
         val nm=getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("test","Pruebas del panel",NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel("test",getString(R.string.test_channel),NotificationManager.IMPORTANCE_DEFAULT))
         val pi=PendingIntent.getActivity(this,2,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE)
-        nm.notify(7102,Notification.Builder(this,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle("Xperia Shade")
-            .setContentText("Notificación real de prueba. Toca para abrir o desliza para descartarla.").setContentIntent(pi).setAutoCancel(true)
-            .addAction(Notification.Action.Builder(null,"Abrir ajustes de la app",pi).build()).build())
-        Style.toast(this,"Notificación enviada. Abre el panel con acceso a notificaciones activo.")
+        nm.notify(7102,Notification.Builder(this,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.test_notification_text)).setContentIntent(pi).setAutoCancel(true)
+            .addAction(Notification.Action.Builder(null,getString(R.string.test_notification_action),pi).build()).build())
+        Style.toast(this,getString(R.string.test_notification_toast))
     }
 }

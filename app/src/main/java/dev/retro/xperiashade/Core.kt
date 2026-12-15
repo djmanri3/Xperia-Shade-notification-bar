@@ -189,12 +189,12 @@ object Launch {
         try { c.startActivity(Intent(action, data).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         catch (_: ActivityNotFoundException) {
             try { c.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            catch (_: Exception) { Style.toast(c, "Este ajuste no está disponible en este dispositivo") }
-        } catch (_: SecurityException) { Style.toast(c, "Android ha bloqueado este acceso. Abre Ajustes del sistema.") }
+            catch (_: Exception) { Style.toast(c, c.getString(R.string.launch_setting_unavailable)) }
+        } catch (_: SecurityException) { Style.toast(c, c.getString(R.string.launch_security_blocked)) }
     }
     /** Called only by an explicit notification tap/action, never automatically. */
     fun pending(c: Context, pi: PendingIntent?, fillIn: Intent? = null): Boolean {
-        if (pi == null) { Style.toast(c, "Esta notificación no ofrece una acción para abrir"); return false }
+        if (pi == null) { Style.toast(c, c.getString(R.string.launch_no_pending)); return false }
         return try {
             val opts = if (Build.VERSION.SDK_INT >= 34) ActivityOptions.makeBasic().apply {
                 setPendingIntentBackgroundActivityStartMode(if(Build.VERSION.SDK_INT>=36)
@@ -203,9 +203,9 @@ object Launch {
             pi.send(c, 0, fillIn, null, null, null, opts)
             true
         } catch (_: PendingIntent.CanceledException) {
-            Style.toast(c, "La acción ya no está disponible"); false
+            Style.toast(c, c.getString(R.string.launch_action_gone)); false
         } catch (_: SecurityException) {
-            Style.toast(c, "Android ha bloqueado esta acción; ábrela desde el panel del sistema"); false
+            Style.toast(c, c.getString(R.string.launch_action_blocked)); false
         }
     }
     fun panel(c: Context) {

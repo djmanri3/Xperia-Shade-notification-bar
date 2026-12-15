@@ -26,16 +26,16 @@ class IconsActivity : Activity() {
         }
         val header=LinearLayout(this).apply { gravity=Gravity.CENTER_VERTICAL; setBackgroundColor(0xff282a2b.toInt()) }
         header.addView(Style.button(this,"‹") { finish() }.apply {
-            contentDescription="Volver"; textSize=30f; setBackgroundColor(Color.TRANSPARENT)
+            contentDescription=getString(R.string.action_back); textSize=30f; setBackgroundColor(Color.TRANSPARENT)
         },LinearLayout.LayoutParams(Style.dp(this,56),Style.dp(this,56)))
-        header.addView(Style.text(this,"Iconos de la barra",25f))
+        header.addView(Style.text(this,getString(R.string.icons_title),25f))
         root.addView(header,LinearLayout.LayoutParams(-1,-2))
         val content=LinearLayout(this).apply {
             orientation=LinearLayout.VERTICAL
             setPadding(Style.dp(this@IconsActivity,16),Style.dp(this@IconsActivity,4),Style.dp(this@IconsActivity,16),Style.dp(this@IconsActivity,24))
         }
         root.addView(ScrollView(this).apply { addView(content) },LinearLayout.LayoutParams(-1,0,1f))
-        content.addView(Style.text(this,"Elige qué iconos se muestran en la franja Xperia. Cada fila muestra una vista previa del icono; el reloj y la batería forman parte del estilo clásico, desactiva lo que no uses.",13f,Style.muted).apply {
+        content.addView(Style.text(this,getString(R.string.icons_intro),13f,Style.muted).apply {
             setPadding(Style.dp(this@IconsActivity,4),Style.dp(this@IconsActivity,10),Style.dp(this@IconsActivity,4),Style.dp(this@IconsActivity,14))
         })
         val card=Style.card(this)
@@ -44,7 +44,7 @@ class IconsActivity : Activity() {
             setMargins(Style.dp(this@IconsActivity,14),Style.dp(this@IconsActivity,10),Style.dp(this@IconsActivity,14),0)
         })
         fun visibleCount()=listOf(prefs.iconTime,prefs.iconBattery,prefs.iconSignal,prefs.iconWifi,prefs.iconBluetooth,prefs.iconAirplane,prefs.iconRinger,prefs.iconGps,prefs.iconSaver,prefs.iconNotifications).count { it }
-        fun refresh() { counter.text="${visibleCount()} de 10 iconos visibles en la franja" }
+        fun refresh() { counter.text=getString(R.string.icons_counter,visibleCount()) }
         fun icon(title: String, description: String, value: Boolean, last: Boolean, kind: StripPreview.Kind, apply: (Boolean) -> Unit) {
             val row=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL }
             val preview=StripPreview(this,kind).apply { on=value }
@@ -52,7 +52,7 @@ class IconsActivity : Activity() {
                 marginStart=Style.dp(this@IconsActivity,10)
             })
             row.addView(Switch(this).apply {
-                text="$title\n$description"; textSize=16f; setTextColor(Color.WHITE)
+                text=getString(R.string.icon_row_label,title,description); textSize=16f; setTextColor(Color.WHITE)
                 typeface=Style.font(this@IconsActivity)
                 minHeight=Style.dp(this@IconsActivity,68)
                 isSingleLine=false
@@ -71,19 +71,19 @@ class IconsActivity : Activity() {
             card.addView(row,LinearLayout.LayoutParams(-1,-2))
             if(!last) card.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
         }
-        icon("Reloj","Hora actual en la cabecera de la franja.",prefs.iconTime,false,StripPreview.Kind.CLOCK) { prefs.iconTime=it; refresh() }
-        icon("Batería y porcentaje","Icono de carga con el nivel y el símbolo ϟ mientras se carga.",prefs.iconBattery,false,StripPreview.Kind.BATTERY) { prefs.iconBattery=it; refresh() }
-        icon("Señal móvil","Barras de cobertura y la etiqueta de red (3G, 4G, 5G) al usar datos móviles.",prefs.iconSignal,false,StripPreview.Kind.CELLULAR) { prefs.iconSignal=it; refresh() }
-        icon("Wi-Fi","Se muestra cuando la red Wi-Fi está activada.",prefs.iconWifi,false,StripPreview.Kind.WIFI) { prefs.iconWifi=it; refresh() }
-        icon("Bluetooth","Se muestra cuando Bluetooth está encendido y tiene permiso.",prefs.iconBluetooth,false,StripPreview.Kind.BLUETOOTH) { prefs.iconBluetooth=it; refresh() }
-        icon("Modo avión","Solo aparece mientras el modo avión está activo.",prefs.iconAirplane,false,StripPreview.Kind.AIRPLANE) { prefs.iconAirplane=it; refresh() }
-        icon("Silencio y vibración","Indica el estado actual del perfil de sonido del teléfono.",prefs.iconRinger,false,StripPreview.Kind.SILENT) { prefs.iconRinger=it; refresh() }
-        icon("GPS","Se muestra cuando el proveedor de ubicación está activado.",prefs.iconGps,false,StripPreview.Kind.GPS) { prefs.iconGps=it; refresh() }
-        icon("Ahorro de batería","Se muestra mientras el modo de ahorro de energía está activo.",prefs.iconSaver,false,StripPreview.Kind.SAVER) { prefs.iconSaver=it; refresh() }
-        icon("Iconos de aplicaciones","Los iconos de las notificaciones reales en el lado izquierdo.",prefs.iconNotifications,true,StripPreview.Kind.APPS) { prefs.iconNotifications=it; refresh() }
+        icon(getString(R.string.icon_clock),getString(R.string.icon_clock_desc),prefs.iconTime,false,StripPreview.Kind.CLOCK) { prefs.iconTime=it; refresh() }
+        icon(getString(R.string.icon_battery),getString(R.string.icon_battery_desc),prefs.iconBattery,false,StripPreview.Kind.BATTERY) { prefs.iconBattery=it; refresh() }
+        icon(getString(R.string.icon_signal),getString(R.string.icon_signal_desc),prefs.iconSignal,false,StripPreview.Kind.CELLULAR) { prefs.iconSignal=it; refresh() }
+        icon(getString(R.string.icon_wifi),getString(R.string.icon_wifi_desc),prefs.iconWifi,false,StripPreview.Kind.WIFI) { prefs.iconWifi=it; refresh() }
+        icon(getString(R.string.icon_bluetooth),getString(R.string.icon_bluetooth_desc),prefs.iconBluetooth,false,StripPreview.Kind.BLUETOOTH) { prefs.iconBluetooth=it; refresh() }
+        icon(getString(R.string.icon_airplane),getString(R.string.icon_airplane_desc),prefs.iconAirplane,false,StripPreview.Kind.AIRPLANE) { prefs.iconAirplane=it; refresh() }
+        icon(getString(R.string.icon_ringer),getString(R.string.icon_ringer_desc),prefs.iconRinger,false,StripPreview.Kind.SILENT) { prefs.iconRinger=it; refresh() }
+        icon(getString(R.string.icon_gps),getString(R.string.icon_gps_desc),prefs.iconGps,false,StripPreview.Kind.GPS) { prefs.iconGps=it; refresh() }
+        icon(getString(R.string.icon_saver),getString(R.string.icon_saver_desc),prefs.iconSaver,false,StripPreview.Kind.SAVER) { prefs.iconSaver=it; refresh() }
+        icon(getString(R.string.icon_apps),getString(R.string.icon_apps_desc),prefs.iconNotifications,true,StripPreview.Kind.APPS) { prefs.iconNotifications=it; refresh() }
         content.addView(card,LinearLayout.LayoutParams(-1,-2))
         // ---- Opciones de la batería ----
-        content.addView(Style.text(this,"Opciones de la batería",14f,Style.muted).apply {
+        content.addView(Style.text(this,getString(R.string.icons_battery_options),14f,Style.muted).apply {
             setPadding(Style.dp(this@IconsActivity,8),Style.dp(this@IconsActivity,18),Style.dp(this@IconsActivity,8),Style.dp(this@IconsActivity,6))
         })
         fun select(options: Array<String>, current: Int, action: (Int) -> Unit): Spinner {
@@ -103,21 +103,21 @@ class IconsActivity : Activity() {
             parent.addView(Style.line(this),LinearLayout.LayoutParams(-1,Style.dp(this,1)))
         }
         val batteryCard=Style.card(this)
-        batteryCard.addView(Style.text(this,"Ubicación del porcentaje",14f,Style.muted).apply {
+        batteryCard.addView(Style.text(this,getString(R.string.icons_percent_location),14f,Style.muted).apply {
             setPadding(Style.dp(this@IconsActivity,12),Style.dp(this@IconsActivity,14),Style.dp(this@IconsActivity,12),0)
         })
-        batteryCard.addView(select(arrayOf("Fuera del icono","Dentro del icono"),if(prefs.batteryPercentInside) 1 else 0) {
+        batteryCard.addView(select(arrayOf(getString(R.string.percent_outside),getString(R.string.percent_inside)),if(prefs.batteryPercentInside) 1 else 0) {
             prefs.batteryPercentInside=it==1; rebuildStrip()
         },LinearLayout.LayoutParams(-1,-2))
         divider(batteryCard)
         batteryCard.addView(Switch(this).apply {
-            text="Colorear la carga según el nivel\nRojo por debajo del 16 % y verde por encima."
+            text=getString(R.string.battery_color_text)
             textSize=16f; setTextColor(Color.WHITE)
             typeface=Style.font(this@IconsActivity)
             minHeight=Style.dp(this@IconsActivity,68)
             isSingleLine=false
             setPadding(Style.dp(this@IconsActivity,12),Style.dp(this@IconsActivity,8),Style.dp(this@IconsActivity,16),Style.dp(this@IconsActivity,8))
-            contentDescription="Colorear la carga según el nivel. Rojo por debajo del 16 % y verde por encima."
+            contentDescription=getString(R.string.battery_color_desc)
             isChecked=prefs.batteryLevelColor
             setOnCheckedChangeListener { _,checked -> prefs.batteryLevelColor=checked; rebuildStrip() }
         },LinearLayout.LayoutParams(-1,-2))

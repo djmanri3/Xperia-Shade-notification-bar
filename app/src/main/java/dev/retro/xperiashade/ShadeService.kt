@@ -136,13 +136,13 @@ class ShadeService : Service() {
     override fun onCreate() {
         super.onCreate(); instance=this; wm=getSystemService(WindowManager::class.java)
         val nm=getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("overlay","Barra Xperia activa",NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        nm.createNotificationChannel(NotificationChannel("overlay",getString(R.string.notif_channel_name),NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
         val open=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE)
         val stop=PendingIntent.getService(this,1,Intent(this,ShadeService::class.java).setAction(STOP),PendingIntent.FLAG_IMMUTABLE)
         val notification=Notification.Builder(this,"overlay").setSmallIcon(R.drawable.ic_shade)
-            .setContentTitle("Xperia Shade activo").setContentText("Desliza desde la barra Xperia para abrir el panel")
+            .setContentTitle(getString(R.string.notif_title)).setContentText(getString(R.string.notif_text))
             .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
-            .addAction(Notification.Action.Builder(null,"Desactivar",stop).build()).build()
+            .addAction(Notification.Action.Builder(null,getString(R.string.notif_action_stop),stop).build()).build()
         if(Build.VERSION.SDK_INT>=34) startForeground(NOTIFICATION_ID,notification,android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(NOTIFICATION_ID,notification)
         registerReceiver(receiver,IntentFilter().apply {
@@ -245,7 +245,7 @@ class ShadeService : Service() {
         }
         bar.isClickable=false; bar.isFocusable=true
         try { wm.addView(bar,lp); bar.refresh(); updateStripState() }
-        catch (_: RuntimeException) { Style.toast(this,"No se pudo mostrar la barra. Revisa el permiso de superposición."); stopSelf() }
+        catch (_: RuntimeException) { Style.toast(this,getString(R.string.toast_overlay_missing)); stopSelf() }
         attachInsetProbe()
     }
     fun setPreviewVisible(visible: Boolean) {
@@ -318,7 +318,7 @@ class ShadeService : Service() {
         try {
             wm.addView(host,lp); view.requestFocus()
             view.post { if(animate && view.isAttachedToWindow) { view.translationY=-view.height.toFloat(); view.animate().translationY(0f).setDuration(230).setInterpolator(DecelerateInterpolator()).start() } }
-        } catch (_: RuntimeException) { panel=null; panelHost=null; panelHeader=null; Style.toast(this,"No se pudo abrir la superposición") }
+        } catch (_: RuntimeException) { panel=null; panelHost=null; panelHeader=null; Style.toast(this,getString(R.string.toast_overlay_failed)) }
     }
     fun closePanel(animate: Boolean=true) {
         val current=panel ?: return

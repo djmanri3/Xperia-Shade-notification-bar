@@ -35,7 +35,7 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
     private var icons = emptyList<Drawable>()
     private val typeface = Style.font(c)
     init {
-        contentDescription = "Barra Xperia. Desliza hacia abajo para abrir las notificaciones"
+        contentDescription = context.getString(R.string.strip_desc)
         setBackgroundColor(Color.BLACK)
         setOnApplyWindowInsetsListener { _, insets ->
             safeLeft = insets.displayCutout?.safeInsetLeft ?: 0
@@ -58,7 +58,7 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
     }
     fun refresh() {
         if(!showIndicators) {
-            contentDescription="Zona Xperia sin iconos. Desliza hacia abajo para abrir las notificaciones"
+            contentDescription=context.getString(R.string.strip_desc_empty)
             invalidate(); return
         }
         val prefs=Prefs(context)
@@ -83,30 +83,30 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
             level * 100 / (b.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)) } ?: 0
         charging = b?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
         percentage="$battery%"
-        val signal=if(MobileSignal.inService==false) "sin servicio" else MobileSignal.level?.let { "$it de 4" } ?: "no disponible"
-        val red=generation?.let { ", red móvil $it" } ?: ""
+        val signal=if(MobileSignal.inService==false) context.getString(R.string.strip_signal_none) else MobileSignal.level?.let { context.getString(R.string.strip_signal_bars,it) } ?: context.getString(R.string.strip_signal_unavailable)
+        val red=generation?.let { context.getString(R.string.strip_network,it) } ?: ""
         val extras=buildList<String> {
-            if(airplane && prefs.iconAirplane) add("modo avión activo")
+            if(airplane && prefs.iconAirplane) add(context.getString(R.string.strip_airplane))
             when(ringerMode) {
-                AudioManager.RINGER_MODE_SILENT -> if(prefs.iconRinger) add("silencio activo")
-                AudioManager.RINGER_MODE_VIBRATE -> if(prefs.iconRinger) add("vibración activa")
+                AudioManager.RINGER_MODE_SILENT -> if(prefs.iconRinger) add(context.getString(R.string.strip_silent))
+                AudioManager.RINGER_MODE_VIBRATE -> if(prefs.iconRinger) add(context.getString(R.string.strip_vibrate))
             }
-            if(gpsEnabled && prefs.iconGps) add("GPS activo")
-            if(batterySaver && prefs.iconSaver) add("ahorro de batería activo")
+            if(gpsEnabled && prefs.iconGps) add(context.getString(R.string.strip_gps))
+            if(batterySaver && prefs.iconSaver) add(context.getString(R.string.strip_saver))
         }.joinToString(", ")
         val suffix=if(extras.isEmpty()) "" else ", $extras"
         // The accessibility description only mentions the icons the user kept enabled.
         val shown=buildList<String> {
-            if(prefs.iconBattery) add("batería $battery por ciento")
-            if(prefs.iconWifi) add("Wi-Fi ${if(wifiEnabled) "encendido" else "apagado"}")
-            if(prefs.iconBluetooth) add("Bluetooth ${if(bluetoothEnabled) "encendido" else "apagado"}")
-            if(prefs.iconSignal) add("cobertura $signal$red")
+            if(prefs.iconBattery) add(context.resources.getQuantityString(R.plurals.strip_battery,battery,battery))
+            if(prefs.iconWifi) add(context.getString(if(wifiEnabled) R.string.strip_wifi_on else R.string.strip_wifi_off))
+            if(prefs.iconBluetooth) add(context.getString(if(bluetoothEnabled) R.string.strip_bluetooth_on else R.string.strip_bluetooth_off))
+            if(prefs.iconSignal) add(context.getString(R.string.strip_coverage,"$signal$red"))
         }
         contentDescription = buildString {
-            append("Barra Xperia")
+            append(context.getString(R.string.strip_prefix))
             if(shown.isNotEmpty()) append(", ").append(shown.joinToString(", "))
             if(suffix.isNotEmpty()) append(suffix)
-            append(". Desliza hacia abajo para abrir el panel")
+            append(context.getString(R.string.strip_panel_footer))
         }
         invalidate()
     }

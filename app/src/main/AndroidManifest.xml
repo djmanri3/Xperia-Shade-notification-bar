@@ -28,10 +28,10 @@
         <service android:name=".ShadeService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled persistent Xperia status bar and gesture target over other apps" />
         </service>
-        <service android:name=".NotificationBridge" android:exported="true" android:label="Xperia Shade · notificaciones" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+        <service android:name=".NotificationBridge" android:exported="true" android:label="@string/bridge_label" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>
-        <service android:name=".PanelAccessibilityService" android:exported="true" android:label="Xperia Shade · acceso al panel" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+        <service android:name=".PanelAccessibilityService" android:exported="true" android:label="@string/panel_accessibility_label" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility" />
         </service>

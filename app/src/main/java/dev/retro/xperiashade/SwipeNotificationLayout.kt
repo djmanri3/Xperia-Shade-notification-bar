@@ -26,7 +26,7 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
     private var multiCenterY=0f
     private val slop=ViewConfiguration.get(c).scaledTouchSlop
     private val verify=Runnable {
-        if(!removed()) { reset(); Style.toast(context,"Android no ha permitido descartar esta notificación") }
+        if(!removed()) { reset(); Style.toast(context,context.getString(R.string.swipe_dismiss_failed)) }
     }
     init { orientation=VERTICAL; isClickable=true }
     private fun editorAt(view: View, x: Float, y: Float): Boolean {
@@ -112,7 +112,7 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
                     }.start()
                 } else {
                     reset()
-                    if(!clearable && abs(dx)>width*.25f) Style.toast(context,"Android no permite descartar esta notificación permanente")
+                    if(!clearable && abs(dx)>width*.25f) Style.toast(context,context.getString(R.string.swipe_dismiss_permanent))
                 }
             }
             MotionEvent.ACTION_CANCEL -> { parent?.requestDisallowInterceptTouchEvent(false); reset() }

@@ -1,4 +1,256 @@
-<resources>
-    <string name="app_name">Xperia Shade</string>
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">Xperia Shade</string>
     <string name="accessibility_description">Permite mostrar la barra Xperia y su cortina sobre la barra original mediante una superposición de accesibilidad, abrir el panel desde el atajo asignado por Android y cerrar la cortina original cuando abres la de Xperia. No lee la pantalla, no pulsa controles y no cambia permisos. Sin este servicio se puede usar una franja debajo de la barra original.</string>
+    <string name="bridge_label">Xperia Shade · notificaciones</string>
+    <string name="panel_accessibility_label">Xperia Shade · acceso al panel</string>
+
+    <!-- Acciones y estados comunes -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_send">Enviar</string>
+    <string name="action_continue">Continuar</string>
+    <string name="state_connected">Conectado</string>
+    <string name="state_disconnected">Desconectado</string>
+
+    <!-- Pantalla principal -->
+    <string name="main_hero_title">XPERIA SHADE</string>
+    <string name="main_hero_subtitle">El panel de 2013, en tu Android</string>
+    <string name="main_hero_note">Referencia Xperia Z · Jelly Bean 4.2</string>
+    <string name="main_preview_button">Vista previa del diseño</string>
+    <string name="main_open_notifications">Abrir mis notificaciones</string>
+    <string name="section_activation">Activación</string>
+    <string name="state_bar_active">● Barra activa</string>
+    <string name="state_bar_inactive">○ Barra desactivada</string>
+    <string name="main_disable_bar">Desactivar barra Xperia</string>
+    <string name="main_enable_bar">Activar barra Xperia</string>
+    <string name="explain_overlay_title">Mostrar sobre otras aplicaciones</string>
+    <string name="explain_overlay_message">Permite dibujar la barra Xperia y el panel encima de otras apps. Android conservará su barra y sus protecciones. Puedes revocarlo cuando quieras.</string>
+    <string name="main_activation_failed">No se pudo iniciar. Vuelve a abrir la app y comprueba el permiso de superposición.</string>
+    <string name="main_activation_note_covering">La barra Xperia se muestra sobre la barra original. Desliza desde ella para abrir la cortina. También se ve sobre la pantalla de bloqueo sin abrir el panel.</string>
+    <string name="main_activation_note_underbar">Desliza desde la franja Xperia situada debajo de la barra del sistema. Activa accesibilidad y ‘Superponer barra original’ para mostrarla sobre la barra nativa.</string>
+    <string name="section_permissions">Permisos bajo tu control</string>
+    <string name="perm_overlay">Superposición</string>
+    <string name="perm_notifications">Notificaciones reales</string>
+    <string name="explain_notifications_title">Acceso a notificaciones</string>
+    <string name="explain_notifications_message">Xperia Shade podrá ver el texto y las acciones que Android comparta de tus notificaciones. Se procesan solo en memoria; no se guardan ni se transmiten. Puedes retirar el acceso en Ajustes.</string>
+    <string name="perm_write_settings">Modificar brillo y rotación</string>
+    <string name="perm_bluetooth">Estado de Bluetooth</string>
+    <string name="perm_post_notifications">Aviso de barra activa</string>
+    <string name="perm_accessibility">Accesibilidad · superponer barra original</string>
+    <string name="explain_accessibility_title">Barra sobre la original</string>
+    <string name="explain_accessibility_message">Permite dibujar la barra Xperia y la cortina por encima de la barra nativa mediante una superposición de accesibilidad. También habilita el atajo de accesibilidad. No lee la pantalla, no pulsa controles ni cambia permisos. Puedes desactivarlo en Ajustes cuando quieras.</string>
+    <string name="perm_granted">%1$s, concedido</string>
+    <string name="perm_pending">%1$s, pendiente</string>
+    <string name="section_curtain">Cortina Xperia</string>
+    <string name="row_themes">Temas</string>
+    <string name="row_themes_subtitle">Color de los botones activos y del reloj</string>
+    <string name="row_classic_grid">Cuadrícula 4.2 · dos filas de cinco</string>
+    <string name="curtain_opacity">Fondo del panel · %1$d%% de opacidad</string>
+    <string name="curtain_opacity_desc">Opacidad del fondo, de 70 a 100 por ciento</string>
+    <string name="curtain_alignment">Alineación para pantallas grandes o plegables</string>
+    <string name="align_center">Centro</string>
+    <string name="align_left">Izquierda</string>
+    <string name="align_right">Derecha</string>
+    <string name="curtain_width">Ancho en pantallas grandes · pantalla plegada a ancho completo</string>
+    <string name="width_auto">Automático · hasta 540 dp</string>
+    <string name="width_compact">Compacto · 360 dp</string>
+    <string name="width_medium">Mediano · 480 dp</string>
+    <string name="section_bar">Franja Xperia</string>
+    <string name="row_show_icons">Mostrar iconos de la barra Xperia</string>
+    <string name="row_icons_visible">Iconos visibles en la barra</string>
+    <string name="row_icons_visible_subtitle">Elige qué iconos se muestran en la franja</string>
+    <string name="row_transparent_bar">Barra Xperia transparente</string>
+    <string name="row_transparent_bar_subtitle">Requiere Shizuku para la transparencia real</string>
+    <string name="row_shizuku">Shizuku · conectar sin Python</string>
+    <string name="row_shizuku_subtitle">Transparencia real sobre la barra nativa</string>
+    <string name="row_over_system">Superponer barra original</string>
+    <string name="row_over_system_subtitle">Requiere el servicio de accesibilidad</string>
+    <string name="row_hide_status_bar">Ocultar barra de estado del sistema</string>
+    <string name="row_hide_status_bar_subtitle">Coloca la franja arriba y cubre los iconos del sistema</string>
+    <string name="row_brightness_slider">Mostrar deslizador de brillo al abrir</string>
+    <string name="main_icons_note">Al ocultar los iconos, se conserva una franja negra y el gesto de apertura. Con accesibilidad cubre toda la barra original. Accesibilidad sola no puede ocultar los iconos de SystemUI.</string>
+    <string name="section_help">Ayuda</string>
+    <string name="row_help_title">Ayuda y límites de Android</string>
+    <string name="row_help_subtitle">Gestos, atajos y restricciones del sistema</string>
+    <string name="help_body">• Toca Wi-Fi para usar su interruptor del sistema. Android moderno impide cambiarlo silenciosamente.\n• Toca Bluetooth para alternarlo en Android 12; en Android 13+ se pide confirmación del sistema, si el fabricante la admite. Si no, se abren sus ajustes.\n• Mantén pulsado un ajuste rápido para abrir sus ajustes completos.\n• La cobertura muestra la intensidad real de la suscripción predeterminada. Una cruz indica ausencia de servicio o información no disponible. Bluetooth solo aparece cuando está encendido y tiene permiso.\n• Backlight abre el brillo. A alterna el modo automático. Brillo y rotación requieren modificar ajustes.\n• Sound alterna sonido y vibración. Si Android o el fabricante lo impiden, se abre Ajustes.\n• Los avisos de una misma aplicación se agrupan en una fila desplegable. Toca su cabecera para verlos.\n• Desliza una notificación a un lado para descartarla; Responder aparece directamente si la aplicación admite respuestas; ⋯ muestra acciones y descarte. Las permanentes no se borran.\n• El botón Settings abre los ajustes del teléfono; mantenlo pulsado para volver a esta aplicación.\n• Android puede ocultar contenido sensible o bloquear superposiciones en pantallas protegidas.\n• Algunos fabricantes requieren permitir actividad en segundo plano. Tras reiniciar, abre la aplicación y activa la barra.\n• En APK descargados, Android puede exigir habilitar ‘Permitir ajustes restringidos’ en la información de la app para activar los servicios.</string>
+    <string name="row_test_notification">Crear notificación de prueba</string>
+    <string name="row_test_notification_subtitle">Envía un aviso de prueba al panel</string>
+    <string name="version_suffix"> Versión %1$s</string>
+    <string name="main_footer">Sin Internet, publicidad ni analítica. Recreación independiente: no es una aplicación oficial de Sony.%1$s · Android 12+ · target Android 17 (API 37).</string>
+    <string name="test_channel">Pruebas del panel</string>
+    <string name="test_notification_text">Notificación real de prueba. Toca para abrir o desliza para descartarla.</string>
+    <string name="test_notification_action">Abrir ajustes de la app</string>
+    <string name="test_notification_toast">Notificación enviada. Abre el panel con acceso a notificaciones activo.</string>
+
+    <!-- Iconos de la barra -->
+    <string name="icons_title">Iconos de la barra</string>
+    <string name="icons_intro">Elige qué iconos se muestran en la franja Xperia. Cada fila muestra una vista previa del icono; el reloj y la batería forman parte del estilo clásico, desactiva lo que no uses.</string>
+    <string name="icons_counter">%1$d de 10 iconos visibles en la franja</string>
+    <string name="icon_clock">Reloj</string>
+    <string name="icon_clock_desc">Hora actual en la cabecera de la franja.</string>
+    <string name="icon_battery">Batería y porcentaje</string>
+    <string name="icon_battery_desc">Icono de carga con el nivel y el símbolo ϟ mientras se carga.</string>
+    <string name="icon_signal">Señal móvil</string>
+    <string name="icon_signal_desc">Barras de cobertura y la etiqueta de red (3G, 4G, 5G) al usar datos móviles.</string>
+    <string name="icon_wifi">Wi-Fi</string>
+    <string name="icon_wifi_desc">Se muestra cuando la red Wi-Fi está activada.</string>
+    <string name="icon_bluetooth">Bluetooth</string>
+    <string name="icon_bluetooth_desc">Se muestra cuando Bluetooth está encendido y tiene permiso.</string>
+    <string name="icon_airplane">Modo avión</string>
+    <string name="icon_airplane_desc">Solo aparece mientras el modo avión está activo.</string>
+    <string name="icon_ringer">Silencio y vibración</string>
+    <string name="icon_ringer_desc">Indica el estado actual del perfil de sonido del teléfono.</string>
+    <string name="icon_gps">GPS</string>
+    <string name="icon_gps_desc">Se muestra cuando el proveedor de ubicación está activado.</string>
+    <string name="icon_saver">Ahorro de batería</string>
+    <string name="icon_saver_desc">Se muestra mientras el modo de ahorro de energía está activo.</string>
+    <string name="icon_apps">Iconos de aplicaciones</string>
+    <string name="icon_apps_desc">Los iconos de las notificaciones reales en el lado izquierdo.</string>
+    <string name="icons_battery_options">Opciones de la batería</string>
+    <string name="icon_row_label">%1$s\n%2$s</string>
+    <string name="icons_percent_location">Ubicación del porcentaje</string>
+    <string name="percent_outside">Fuera del icono</string>
+    <string name="percent_inside">Dentro del icono</string>
+    <string name="battery_color_text" formatted="false">Colorear la carga según el nivel\nRojo por debajo del 16 % y verde por encima.</string>
+    <string name="battery_color_desc" formatted="false">Colorear la carga según el nivel. Rojo por debajo del 16 % y verde por encima.</string>
+
+    <!-- Temas -->
+    <string name="themes_title">Temas</string>
+    <string name="themes_title_desc">Temas, volver</string>
+    <string name="section_strip_background">Fondo de la franja</string>
+    <string name="strip_background_transparent">Fondo completamente transparente</string>
+    <string name="strip_background_note">Los iconos quedan sobre el contenido que hay detrás. Para ocultar los iconos reales del sistema está «Barra Xperia transparente» (Shizuku) en la pantalla principal.</string>
+    <string name="section_strip_background_color">Color de fondo de la franja</string>
+    <string name="theme_color_option">Color %1$d · %2$s</string>
+
+    <!-- Shizuku -->
+    <string name="shizuku_subtitle">Transparencia real sin Python ni ordenador</string>
+    <string name="shizuku_steps">1. Instala Shizuku desde su web oficial.\n\n2. En Shizuku, sigue Iniciar mediante depuración inalámbrica. No requiere root.\n\n3. Vuelve aquí, pulsa Conectar y acepta la autorización de Xperia Shade.\n\n4. Activa accesibilidad y Superponer barra original en la configuración de Xperia Shade.\n\nTras reiniciar el teléfono tendrás que iniciar Shizuku de nuevo. Si Shizuku sigue funcionando, la app reconecta automáticamente cuando la transparencia está activada.</string>
+    <string name="shizuku_connect">Conectar y activar transparencia</string>
+    <string name="shizuku_connect_toast">Activa Accesibilidad y Superponer barra original en Xperia Shade antes de conectar</string>
+    <string name="shizuku_open">Abrir Shizuku</string>
+    <string name="shizuku_install">Instalar Shizuku · web oficial</string>
+    <string name="shizuku_permission_note" tools:ignore="Typos">La autorización permite a Xperia Shade ejecutar su auxiliar de control de los iconos de SystemUI con la identidad de Shizuku. No solicita ejecutar comandos libres ni leer mensajes. Puedes revocarla desde Shizuku; entonces se recupera el fondo negro. La conexión ADB anterior sigue disponible como alternativa.</string>
+    <string name="shizuku_status_initial">Inicia Shizuku mediante depuración inalámbrica y autoriza Xperia Shade.</string>
+    <string name="shizuku_status_timeout">No se pudo conectar. Comprueba Shizuku y vuelve a intentarlo.</string>
+    <string name="shizuku_status_connected">Shizuku conectado. Transparencia disponible sin Python.</string>
+    <string name="shizuku_status_connect_failed">No se pudo conectar al servicio de Shizuku.</string>
+    <string name="shizuku_status_disconnected">Shizuku desconectado. Inícialo de nuevo y pulsa Conectar.</string>
+    <string name="shizuku_status_ready">Shizuku iniciado y autorizado.</string>
+    <string name="shizuku_status_started">Shizuku iniciado. Pulsa Conectar para autorizar Xperia Shade.</string>
+    <string name="shizuku_status_stopped">Shizuku se ha detenido. Inícialo y vuelve a conectar.</string>
+    <string name="shizuku_status_denied">Permiso denegado. Puedes autorizar Xperia Shade desde Shizuku.</string>
+    <string name="shizuku_status_need_version">Necesitas Shizuku 13 o superior iniciado mediante depuración inalámbrica.</string>
+    <string name="shizuku_status_authorize">Autoriza Xperia Shade en Aplicaciones autorizadas de Shizuku.</string>
+    <string name="shizuku_status_request_failed">No se pudo solicitar la autorización a Shizuku.</string>
+    <string name="shizuku_status_connecting">Conectando con Shizuku…</string>
+    <string name="shizuku_status_start_failed">No se pudo iniciar el servicio. Revisa la autorización en Shizuku.</string>
+
+    <!-- Panel -->
+    <string name="dismiss_all_desc">Descartar todas las notificaciones que se pueden borrar</string>
+    <string name="brightness_desc">Brillo de pantalla</string>
+    <string name="auto_brightness_desc">Alternar brillo automático</string>
+    <string name="close_panel_desc">Cerrar panel</string>
+    <string name="tile_state_on">Activado</string>
+    <string name="tile_state_off">Desactivado o no disponible</string>
+    <string name="tile_hotspot_state">Abrir ajustes de conexión compartida</string>
+    <string name="tile_desc">%1$s. %2$s</string>
+    <string name="empty_locked">Desbloquea el dispositivo para ver las notificaciones</string>
+    <string name="preview_title">Xperia Shade · Vista de ejemplo</string>
+    <string name="preview_note">Así se mostrarán tus notificaciones reales</string>
+    <string name="preview_empty">Vista previa · no contiene notificaciones del sistema</string>
+    <string name="need_notifications">Activa el acceso a notificaciones para verlas aquí</string>
+    <string name="grant_notifications">Permitir acceso a notificaciones</string>
+    <string name="empty_notifications">No hay notificaciones</string>
+    <string name="reply">Responder</string>
+    <string name="action_fallback">Acción</string>
+    <string name="expand_desc">Acciones y detalles de %1$s</string>
+    <string name="dismiss">Descartar</string>
+    <string name="reply_hint">Respuesta</string>
+    <string name="reply_sent">Respuesta enviada a la aplicación</string>
+
+    <!-- Agrupación de notificaciones -->
+    <plurals name="group_count">
+        <item quantity="one">%1$d notificación</item>
+        <item quantity="other">%1$d notificaciones</item>
+    </plurals>
+    <plurals name="group_count_with_title">
+        <item quantity="one">%1$d notificación · %2$s</item>
+        <item quantity="other">%1$d notificaciones · %2$s</item>
+    </plurals>
+    <plurals name="group_collapse_desc">
+        <item quantity="one">Contraer %1$s, %2$d notificación</item>
+        <item quantity="other">Contraer %1$s, %2$d notificaciones</item>
+    </plurals>
+    <plurals name="group_expand_desc">
+        <item quantity="one">Expandir %1$s, %2$d notificación</item>
+        <item quantity="other">Expandir %1$s, %2$d notificaciones</item>
+    </plurals>
+    <string name="group_expanded_state">Desplegado</string>
+    <string name="group_collapsed_state">Colapsado</string>
+
+    <!-- Reproductor multimedia -->
+    <string name="media_player">Reproductor</string>
+    <string name="media_player_lower">reproductor</string>
+    <string name="media_card_desc">Reproductor multimedia. %1$s. %2$s</string>
+    <string name="media_artist_fallback">Artista de ejemplo</string>
+    <string name="media_title_fallback">Canción de ejemplo</string>
+    <string name="media_artist_display">Artista · Ejemplo</string>
+    <string name="media_cover_desc">Carátula del álbum</string>
+    <string name="media_example">Ejemplo</string>
+    <string name="media_open_desc">Abrir %1$s. %2$s. %3$s</string>
+    <string name="media_prev_desc">Pista anterior</string>
+    <string name="media_pause_desc">Pausar</string>
+    <string name="media_play_desc">Reproducir</string>
+    <string name="media_next_desc">Pista siguiente</string>
+    <string name="media_unfavorite_desc">Quitar de favoritos</string>
+    <string name="media_favorite_desc">Marcar como favorito</string>
+    <string name="media_unavailable_suffix">. No disponible en este reproductor</string>
+    <string name="media_action_failed">El reproductor ya no permite esta acción</string>
+    <string name="media_open_unavailable">El reproductor no publica una acción para abrir su pantalla</string>
+
+    <!-- Gestos de descarte -->
+    <string name="swipe_dismiss_failed">Android no ha permitido descartar esta notificación</string>
+    <string name="swipe_dismiss_permanent">Android no permite descartar esta notificación permanente</string>
+
+    <!-- Lanzadores de ajustes -->
+    <string name="launch_setting_unavailable">Este ajuste no está disponible en este dispositivo</string>
+    <string name="launch_security_blocked">Android ha bloqueado este acceso. Abre Ajustes del sistema.</string>
+    <string name="launch_no_pending">Esta notificación no ofrece una acción para abrir</string>
+    <string name="launch_action_gone">La acción ya no está disponible</string>
+    <string name="launch_action_blocked">Android ha bloqueado esta acción; ábrela desde el panel del sistema</string>
+
+    <!-- Servicio de la barra -->
+    <string name="notif_channel_name">Barra Xperia activa</string>
+    <string name="notif_title">Xperia Shade activo</string>
+    <string name="notif_text">Desliza desde la barra Xperia para abrir el panel</string>
+    <string name="notif_action_stop">Desactivar</string>
+    <string name="toast_overlay_missing">No se pudo mostrar la barra. Revisa el permiso de superposición.</string>
+    <string name="toast_overlay_failed">No se pudo abrir la superposición</string>
+
+    <!-- Franja Xperia: descripción de accesibilidad -->
+    <string name="strip_desc">Barra Xperia. Desliza hacia abajo para abrir las notificaciones</string>
+    <string name="strip_desc_empty">Zona Xperia sin iconos. Desliza hacia abajo para abrir las notificaciones</string>
+    <string name="strip_prefix">Barra Xperia</string>
+    <string name="strip_panel_footer">. Desliza hacia abajo para abrir el panel</string>
+    <plurals name="strip_battery">
+        <item quantity="one">batería %1$d por ciento</item>
+        <item quantity="other">batería %1$d por ciento</item>
+    </plurals>
+    <string name="strip_wifi_on">Wi-Fi encendido</string>
+    <string name="strip_wifi_off">Wi-Fi apagado</string>
+    <string name="strip_bluetooth_on">Bluetooth encendido</string>
+    <string name="strip_bluetooth_off">Bluetooth apagado</string>
+    <string name="strip_signal_none">sin servicio</string>
+    <string name="strip_signal_unavailable">no disponible</string>
+    <string name="strip_signal_bars">%1$d de 4</string>
+    <string name="strip_network">, red móvil %1$s</string>
+    <string name="strip_coverage">cobertura %1$s</string>
+    <string name="strip_airplane">modo avión activo</string>
+    <string name="strip_silent">silencio activo</string>
+    <string name="strip_vibrate">vibración activa</string>
+    <string name="strip_gps">GPS activo</string>
+    <string name="strip_saver">ahorro de batería activo</string>
 </resources>

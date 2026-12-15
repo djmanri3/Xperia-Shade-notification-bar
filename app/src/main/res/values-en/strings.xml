@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_description">Lets Xperia Shade and its curtain draw over the original status bar through an accessibility overlay, opens the panel from the shortcut Android assigns, and closes the original curtain when you open the Xperia one. It does not read the screen, press controls or change permissions. Without this service you can still use a strip below the original bar.</string>
+    <string name="bridge_label">Xperia Shade · notifications</string>
+    <string name="panel_accessibility_label">Xperia Shade · panel access</string>
+
+    <!-- Common actions and states -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_back">Back</string>
+    <string name="action_send">Send</string>
+    <string name="action_continue">Continue</string>
+    <string name="state_connected">Connected</string>
+    <string name="state_disconnected">Disconnected</string>
+
+    <!-- Home screen -->
+    <string name="main_hero_title">XPERIA SHADE</string>
+    <string name="main_hero_subtitle">The 2013 panel, on your Android</string>
+    <string name="main_hero_note">Xperia Z reference · Jelly Bean 4.2</string>
+    <string name="main_preview_button">Design preview</string>
+    <string name="main_open_notifications">Open my notifications</string>
+    <string name="section_activation">Activation</string>
+    <string name="state_bar_active">● Bar active</string>
+    <string name="state_bar_inactive">○ Bar disabled</string>
+    <string name="main_disable_bar">Disable Xperia bar</string>
+    <string name="main_enable_bar">Enable Xperia bar</string>
+    <string name="explain_overlay_title">Display over other apps</string>
+    <string name="explain_overlay_message">Lets Xperia Shade draw the bar and the panel on top of other apps. Android keeps its own bar and protections. You can revoke it whenever you want.</string>
+    <string name="main_activation_failed">Could not start. Reopen the app and check the overlay permission.</string>
+    <string name="main_activation_note_covering">The Xperia bar is drawn over the original bar. Swipe from it to open the curtain. It also shows on the lock screen without opening the panel.</string>
+    <string name="main_activation_note_underbar">Swipe from the Xperia strip below the system bar. Enable accessibility and ‘Overlay original bar’ to draw it over the native bar.</string>
+    <string name="section_permissions">Permissions under your control</string>
+    <string name="perm_overlay">Overlay</string>
+    <string name="perm_notifications">Real notifications</string>
+    <string name="explain_notifications_title">Notification access</string>
+    <string name="explain_notifications_message">Xperia Shade can see the text and actions Android shares from your notifications. They are processed in memory only; nothing is stored or sent. You can revoke access in Settings.</string>
+    <string name="perm_write_settings">Modify brightness and rotation</string>
+    <string name="perm_bluetooth">Bluetooth status</string>
+    <string name="perm_post_notifications">Active bar notice</string>
+    <string name="perm_accessibility">Accessibility · overlay original bar</string>
+    <string name="explain_accessibility_title">Bar over the original</string>
+    <string name="explain_accessibility_message">Lets Xperia Shade draw the bar and the curtain over the native bar through an accessibility overlay. It also enables the accessibility shortcut. It does not read the screen, press controls or change permissions. You can turn it off in Settings whenever you want.</string>
+    <string name="perm_granted">%1$s, granted</string>
+    <string name="perm_pending">%1$s, pending</string>
+    <string name="section_curtain">Xperia curtain</string>
+    <string name="row_themes">Themes</string>
+    <string name="row_themes_subtitle">Color of the active buttons and the clock</string>
+    <string name="row_classic_grid">4.2 grid · two rows of five</string>
+    <string name="curtain_opacity">Panel background · %1$d%% opacity</string>
+    <string name="curtain_opacity_desc">Background opacity, from 70 to 100 percent</string>
+    <string name="curtain_alignment">Alignment for large or foldable screens</string>
+    <string name="align_center">Center</string>
+    <string name="align_left">Left</string>
+    <string name="align_right">Right</string>
+    <string name="curtain_width">Width on large screens · full width when unfolded</string>
+    <string name="width_auto">Automatic · up to 540 dp</string>
+    <string name="width_compact">Compact · 360 dp</string>
+    <string name="width_medium">Medium · 480 dp</string>
+    <string name="section_bar">Xperia strip</string>
+    <string name="row_show_icons">Show Xperia bar icons</string>
+    <string name="row_icons_visible">Icons visible in the bar</string>
+    <string name="row_icons_visible_subtitle">Choose which icons are shown in the strip</string>
+    <string name="row_transparent_bar">Transparent Xperia bar</string>
+    <string name="row_transparent_bar_subtitle">Requires Shizuku for real transparency</string>
+    <string name="row_shizuku">Shizuku · connect without Python</string>
+    <string name="row_shizuku_subtitle">Real transparency over the native bar</string>
+    <string name="row_over_system">Overlay original bar</string>
+    <string name="row_over_system_subtitle">Requires the accessibility service</string>
+    <string name="row_hide_status_bar">Hide the system status bar</string>
+    <string name="row_hide_status_bar_subtitle">Moves the strip to the top and covers the system icons</string>
+    <string name="row_brightness_slider">Show the brightness slider when opening</string>
+    <string name="main_icons_note">Hiding the icons keeps a black strip and the opening gesture. With accessibility it covers the whole original bar. Accessibility alone cannot hide SystemUI icons.</string>
+    <string name="section_help">Help</string>
+    <string name="row_help_title">Android help and limits</string>
+    <string name="row_help_subtitle">Gestures, shortcuts and system restrictions</string>
+    <string name="help_body">• Tap Wi-Fi to use its system switch. Modern Android prevents changing it silently.\n• Tap Bluetooth to toggle it on Android 12; on Android 13+ the system asks for confirmation, if the manufacturer allows it. Otherwise its settings open.\n• Long-press a quick setting to open its full settings.\n• Coverage shows the real signal strength of the default subscription. A cross means no service or unavailable information. Bluetooth only appears when it is on and permitted.\n• Backlight opens brightness. A toggles auto mode. Brightness and rotation require modifying settings.\n• Sound toggles sound and vibration. If Android or the manufacturer blocks it, Settings opens.\n• Notices from the same app are grouped in an expandable row. Tap its header to see them.\n• Swipe a notification sideways to dismiss it; Reply appears directly if the app supports replies; ⋯ shows actions and dismissal. Permanent ones are not cleared.\n• The Settings button opens phone settings; long-press it to return to this app.\n• Android can hide sensitive content or block overlays on protected screens.\n• Some manufacturers require allowing background activity. After a reboot, open the app and enable the bar.\n• For downloaded APKs, Android may require enabling ‘Allow restricted settings’ in the app info to activate the services.</string>
+    <string name="row_test_notification">Create a test notification</string>
+    <string name="row_test_notification_subtitle">Sends a test notice to the panel</string>
+    <string name="version_suffix"> Version %1$s</string>
+    <string name="main_footer">No Internet, ads or analytics. Independent recreation: not an official Sony app.%1$s · Android 12+ · target Android 17 (API 37).</string>
+    <string name="test_channel">Panel tests</string>
+    <string name="test_notification_text">Real test notification. Tap to open or swipe to dismiss it.</string>
+    <string name="test_notification_action">Open the app settings</string>
+    <string name="test_notification_toast">Notification sent. Open the panel with notification access enabled.</string>
+
+    <!-- Bar icons -->
+    <string name="icons_title">Bar icons</string>
+    <string name="icons_intro">Choose which icons are shown in the Xperia strip. Each row previews the icon; the clock and battery are part of the classic style, turn off what you do not use.</string>
+    <string name="icons_counter">%1$d of 10 icons visible in the strip</string>
+    <string name="icon_clock">Clock</string>
+    <string name="icon_clock_desc">Current time in the strip header.</string>
+    <string name="icon_battery">Battery and percentage</string>
+    <string name="icon_battery_desc">Charge icon with the level and the ϟ symbol while charging.</string>
+    <string name="icon_signal">Mobile signal</string>
+    <string name="icon_signal_desc">Coverage bars and the network label (3G, 4G, 5G) when using mobile data.</string>
+    <string name="icon_wifi">Wi-Fi</string>
+    <string name="icon_wifi_desc">Shown when the Wi-Fi network is enabled.</string>
+    <string name="icon_bluetooth">Bluetooth</string>
+    <string name="icon_bluetooth_desc">Shown when Bluetooth is on and permitted.</string>
+    <string name="icon_airplane">Airplane mode</string>
+    <string name="icon_airplane_desc">Only appears while airplane mode is on.</string>
+    <string name="icon_ringer">Silent and vibration</string>
+    <string name="icon_ringer_desc">Shows the current state of the phone sound profile.</string>
+    <string name="icon_gps">GPS</string>
+    <string name="icon_gps_desc">Shown when the location provider is enabled.</string>
+    <string name="icon_saver">Battery saver</string>
+    <string name="icon_saver_desc">Shown while power saving mode is on.</string>
+    <string name="icon_apps">App icons</string>
+    <string name="icon_apps_desc">Icons of real notifications on the left side.</string>
+    <string name="icons_battery_options">Battery options</string>
+    <string name="icon_row_label">%1$s\n%2$s</string>
+    <string name="icons_percent_location">Percentage location</string>
+    <string name="percent_outside">Outside the icon</string>
+    <string name="percent_inside">Inside the icon</string>
+    <string name="battery_color_text" formatted="false">Color the charge by level\nRed below 16 % and green above.</string>
+    <string name="battery_color_desc" formatted="false">Color the charge by level. Red below 16 % and green above.</string>
+
+    <!-- Themes -->
+    <string name="themes_title">Themes</string>
+    <string name="themes_title_desc">Themes, back</string>
+    <string name="section_strip_background">Strip background</string>
+    <string name="strip_background_transparent">Fully transparent background</string>
+    <string name="strip_background_note">The icons sit on top of the content behind them. To hide the real system icons, «Transparent Xperia bar» (Shizuku) is on the home screen.</string>
+    <string name="section_strip_background_color">Strip background color</string>
+    <string name="theme_color_option">Color %1$d · %2$s</string>
+
+    <!-- Shizuku -->
+    <string name="shizuku_subtitle">Real transparency without Python or a computer</string>
+    <string name="shizuku_steps">1. Install Shizuku from its official website.\n\n2. In Shizuku, follow Start via wireless debugging. No root required.\n\n3. Come back here, tap Connect and accept the Xperia Shade authorization.\n\n4. Enable accessibility and Overlay original bar in the Xperia Shade settings.\n\nAfter rebooting the phone you will need to start Shizuku again. If Shizuku keeps running, the app reconnects automatically while transparency is enabled.</string>
+    <string name="shizuku_connect">Connect and enable transparency</string>
+    <string name="shizuku_connect_toast">Enable Accessibility and Overlay original bar in Xperia Shade before connecting</string>
+    <string name="shizuku_open">Open Shizuku</string>
+    <string name="shizuku_install">Install Shizuku · official website</string>
+    <string name="shizuku_permission_note">The authorization lets Xperia Shade run its SystemUI icon-control helper with Shizuku\'s identity. It does not ask to run free commands or read messages. You can revoke it from Shizuku; the black background then returns. The earlier ADB connection remains available as an alternative.</string>
+    <string name="shizuku_status_initial">Start Shizuku with wireless debugging and authorize Xperia Shade.</string>
+    <string name="shizuku_status_timeout">Could not connect. Check Shizuku and try again.</string>
+    <string name="shizuku_status_connected">Shizuku connected. Transparency available without Python.</string>
+    <string name="shizuku_status_connect_failed">Could not connect to the Shizuku service.</string>
+    <string name="shizuku_status_disconnected">Shizuku disconnected. Start it again and tap Connect.</string>
+    <string name="shizuku_status_ready">Shizuku started and authorized.</string>
+    <string name="shizuku_status_started">Shizuku started. Tap Connect to authorize Xperia Shade.</string>
+    <string name="shizuku_status_stopped">Shizuku has stopped. Start it and reconnect.</string>
+    <string name="shizuku_status_denied">Permission denied. You can authorize Xperia Shade from Shizuku.</string>
+    <string name="shizuku_status_need_version">You need Shizuku 13 or newer started with wireless debugging.</string>
+    <string name="shizuku_status_authorize">Authorize Xperia Shade in Shizuku\'s Authorized apps.</string>
+    <string name="shizuku_status_request_failed">Could not request authorization from Shizuku.</string>
+    <string name="shizuku_status_connecting">Connecting to Shizuku…</string>
+    <string name="shizuku_status_start_failed">Could not start the service. Check the authorization in Shizuku.</string>
+
+    <!-- Panel -->
+    <string name="dismiss_all_desc">Dismiss all dismissible notifications</string>
+    <string name="brightness_desc">Screen brightness</string>
+    <string name="auto_brightness_desc">Toggle auto brightness</string>
+    <string name="close_panel_desc">Close panel</string>
+    <string name="tile_state_on">On</string>
+    <string name="tile_state_off">Off or unavailable</string>
+    <string name="tile_hotspot_state">Open tethering settings</string>
+    <string name="tile_desc">%1$s. %2$s</string>
+    <string name="empty_locked">Unlock the device to see notifications</string>
+    <string name="preview_title">Xperia Shade · Sample view</string>
+    <string name="preview_note">This is how your real notifications will appear</string>
+    <string name="preview_empty">Preview · contains no system notifications</string>
+    <string name="need_notifications">Enable notification access to see them here</string>
+    <string name="grant_notifications">Allow notification access</string>
+    <string name="empty_notifications">No notifications</string>
+    <string name="reply">Reply</string>
+    <string name="action_fallback">Action</string>
+    <string name="expand_desc">Actions and details for %1$s</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="reply_hint">Reply</string>
+    <string name="reply_sent">Reply sent to the app</string>
+
+    <!-- Notification grouping -->
+    <plurals name="group_count">
+        <item quantity="one">%1$d notification</item>
+        <item quantity="other">%1$d notifications</item>
+    </plurals>
+    <plurals name="group_count_with_title">
+        <item quantity="one">%1$d notification · %2$s</item>
+        <item quantity="other">%1$d notifications · %2$s</item>
+    </plurals>
+    <plurals name="group_collapse_desc">
+        <item quantity="one">Collapse %1$s, %2$d notification</item>
+        <item quantity="other">Collapse %1$s, %2$d notifications</item>
+    </plurals>
+    <plurals name="group_expand_desc">
+        <item quantity="one">Expand %1$s, %2$d notification</item>
+        <item quantity="other">Expand %1$s, %2$d notifications</item>
+    </plurals>
+    <string name="group_expanded_state">Expanded</string>
+    <string name="group_collapsed_state">Collapsed</string>
+
+    <!-- Media player -->
+    <string name="media_player">Player</string>
+    <string name="media_player_lower">player</string>
+    <string name="media_card_desc">Media player. %1$s. %2$s</string>
+    <string name="media_artist_fallback">Example artist</string>
+    <string name="media_title_fallback">Example song</string>
+    <string name="media_artist_display">Artist · Example</string>
+    <string name="media_cover_desc">Album cover</string>
+    <string name="media_example">Example</string>
+    <string name="media_open_desc">Open %1$s. %2$s. %3$s</string>
+    <string name="media_prev_desc">Previous track</string>
+    <string name="media_pause_desc">Pause</string>
+    <string name="media_play_desc">Play</string>
+    <string name="media_next_desc">Next track</string>
+    <string name="media_unfavorite_desc">Remove from favorites</string>
+    <string name="media_favorite_desc">Mark as favorite</string>
+    <string name="media_unavailable_suffix">. Not available in this player</string>
+    <string name="media_action_failed">The player no longer allows this action</string>
+    <string name="media_open_unavailable">The player does not publish an action to open its screen</string>
+
+    <!-- Dismiss gestures -->
+    <string name="swipe_dismiss_failed">Android did not allow dismissing this notification</string>
+    <string name="swipe_dismiss_permanent">Android does not allow dismissing this permanent notification</string>
+
+    <!-- Settings launchers -->
+    <string name="launch_setting_unavailable">This setting is not available on this device</string>
+    <string name="launch_security_blocked">Android blocked this access. Open System settings.</string>
+    <string name="launch_no_pending">This notification offers no action to open</string>
+    <string name="launch_action_gone">The action is no longer available</string>
+    <string name="launch_action_blocked">Android blocked this action; open it from the system panel</string>
+
+    <!-- Bar service -->
+    <string name="notif_channel_name">Xperia bar active</string>
+    <string name="notif_title">Xperia Shade active</string>
+    <string name="notif_text">Swipe from the Xperia bar to open the panel</string>
+    <string name="notif_action_stop">Disable</string>
+    <string name="toast_overlay_missing">Could not show the bar. Check the overlay permission.</string>
+    <string name="toast_overlay_failed">Could not open the overlay</string>
+
+    <!-- Xperia strip accessibility description -->
+    <string name="strip_desc">Xperia bar. Swipe down to open notifications</string>
+    <string name="strip_desc_empty">Xperia zone without icons. Swipe down to open notifications</string>
+    <string name="strip_prefix">Xperia bar</string>
+    <string name="strip_panel_footer">. Swipe down to open the panel</string>
+    <plurals name="strip_battery">
+        <item quantity="one">battery %1$d percent</item>
+        <item quantity="other">battery %1$d percent</item>
+    </plurals>
+    <string name="strip_wifi_on">Wi-Fi on</string>
+    <string name="strip_wifi_off">Wi-Fi off</string>
+    <string name="strip_bluetooth_on">Bluetooth on</string>
+    <string name="strip_bluetooth_off">Bluetooth off</string>
+    <string name="strip_signal_none">no service</string>
+    <string name="strip_signal_unavailable">unavailable</string>
+    <string name="strip_signal_bars">%1$d of 4</string>
+    <string name="strip_network">, mobile network %1$s</string>
+    <string name="strip_coverage">coverage %1$s</string>
+    <string name="strip_airplane">airplane mode on</string>
+    <string name="strip_silent">silent on</string>
+    <string name="strip_vibrate">vibrate on</string>
+    <string name="strip_gps">GPS on</string>
+    <string name="strip_saver">battery saver on</string>
+</resources>

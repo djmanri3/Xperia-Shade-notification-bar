@@ -136,41 +136,6 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
    actions should ideally be placed in View#performClick as some accessibility
    services invoke performClick when a click action should occur.
 
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:47: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
-        fun refresh() { counter.text="${visibleCount()} de 10 iconos visibles en la franja" }
-                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:47: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-        fun refresh() { counter.text="${visibleCount()} de 10 iconos visibles en la franja" }
-                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:55: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
-                text="$title\n$description"; textSize=16f; setTextColor(Color.WHITE)
-                     ~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:114: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
-            text="Colorear la carga según el nivel\nRojo por debajo del 16 % y verde por encima."
-                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:114: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-            text="Colorear la carga según el nivel\nRojo por debajo del 16 % y verde por encima."
-                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/IconsActivity.kt:114: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-            text="Colorear la carga según el nivel\nRojo por debajo del 16 % y verde por encima."
-                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ThemesActivity.kt:65: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-            text = "Fondo completamente transparente"
-                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-   Explanation for issues of type "SetTextI18n":
-   When calling TextView#setText
-   * Never call Number#toString() to format numbers; it will not handle
-   fraction separators and locale-specific digits properly. Consider using
-   String#format with proper format specifications (%d or %f) instead.
-   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
-   text can not be properly translated to other languages. Consider using
-   Android resource strings instead.
-   * Do not build messages by concatenating text chunks. Such messages can not
-   be properly translated.
-
-   https://developer.android.com/guide/topics/resources/localization.html
-
 /home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/ShadeService.kt:271: Warning: Use "Gravity.START" instead of "Gravity.LEFT" to ensure correct behavior in right-to-left locales [RtlHardcoded]
         lp.gravity=Gravity.TOP or Gravity.LEFT
                                           ~~~~
@@ -194,4 +159,4 @@ class SwipeNotificationLayout(c: Context, private val clearable: Boolean,
    the left bitmask. Therefore, you can use gravity="start" rather than
    gravity="left|start".)
 
-0 errors, 28 warnings
+0 errors, 21 warnings

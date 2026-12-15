@@ -40,7 +40,7 @@ class NotificationGroupView(c: Context, group: NotificationGroup, initiallyExpan
         val text=LinearLayout(c).apply { orientation=VERTICAL }
         text.addView(Style.text(c,appName,17f).apply { typeface=Style.font(c,"Bold"); maxLines=1; ellipsize=TextUtils.TruncateAt.END })
         val title=first.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.take(512)
-        text.addView(Style.text(c,"${items.size} notificaciones" + if(title.isNullOrBlank()) "" else " · $title",13f).apply {
+        text.addView(Style.text(c,if(title.isNullOrBlank()) c.resources.getQuantityString(R.plurals.group_count,items.size,items.size) else c.resources.getQuantityString(R.plurals.group_count_with_title,items.size,items.size,title),13f).apply {
             maxLines=2; ellipsize=TextUtils.TruncateAt.END
         })
         header.addView(text,LayoutParams(0,-2,1f))
@@ -66,8 +66,8 @@ class NotificationGroupView(c: Context, group: NotificationGroup, initiallyExpan
             expanded=value
             children.visibility=if(value) VISIBLE else GONE
             arrow.text=if(value) "▴" else "▾"
-            header.contentDescription="${if(value) "Contraer" else "Expandir"} $appName, ${items.size} notificaciones"
-            header.stateDescription=if(value) "Desplegado" else "Colapsado"
+            header.contentDescription=c.resources.getQuantityString(if(value) R.plurals.group_collapse_desc else R.plurals.group_expand_desc,items.size,appName,items.size)
+            header.stateDescription=c.getString(if(value) R.string.group_expanded_state else R.string.group_collapsed_state)
             onExpanded(value)
         }
         header.setOnClickListener { change(!expanded) }

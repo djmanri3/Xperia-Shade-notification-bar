@@ -21,14 +21,14 @@ class ThemesActivity : Activity() {
             val extra = if (ShadeService.instance?.coveringSystemBar == false) Style.dp(this, if (prefs.showBar) 28 else 8) else 0
             v.setPadding(safe.left, safe.top + extra, safe.right, safe.bottom); insets
         }
-        val header = Style.text(this, "Temas", 20f).apply {
+        val header = Style.text(this, getString(R.string.themes_title), 20f).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(48)
             setPadding(dp(14), 0, dp(14), 0)
             background = Style.gradient(0xff505355.toInt(), 0xff3e4143.toInt())
             setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_themes, 0, 0, 0)
             compoundDrawablePadding = dp(6)
-            contentDescription = "Temas, volver"
+            contentDescription = getString(R.string.themes_title_desc)
             setOnClickListener { finish() }
             elevation = dp(2).toFloat()
         }
@@ -58,17 +58,17 @@ class ThemesActivity : Activity() {
         // «Fondo de la franja» avoids clashing with the home screen's real-transparency
         // toggle («Barra Xperia transparente», Shizuku): this only paints the strip
         // background, it cannot hide SystemUI icons.
-        section("Fondo de la franja")
+        section(getString(R.string.section_strip_background))
         val bgCard = Style.card(this)
         val transparent = CheckBox(this).apply {
             id = View.generateViewId()
-            text = "Fondo completamente transparente"
+            text = getString(R.string.strip_background_transparent)
             textSize = 17f; setTextColor(Color.WHITE)
             typeface = Style.font(this@ThemesActivity)
             minHeight = Style.dp(this@ThemesActivity, 78)
             setPadding(Style.dp(this@ThemesActivity, 14), Style.dp(this@ThemesActivity, 8), Style.dp(this@ThemesActivity, 20), Style.dp(this@ThemesActivity, 8))
             isChecked = prefs.transparent
-            contentDescription = "Fondo completamente transparente"
+            contentDescription = getString(R.string.strip_background_transparent)
         }
         transparent.setOnCheckedChangeListener { _, isChecked ->
             prefs.transparent = isChecked
@@ -76,11 +76,11 @@ class ThemesActivity : Activity() {
             Events.changed()
         }
         bgCard.addView(transparent, LinearLayout.LayoutParams(-1, -2))
-        bgCard.addView(Style.text(this, "Los iconos quedan sobre el contenido que hay detrás. Para ocultar los iconos reales del sistema está «Barra Xperia transparente» (Shizuku) en la pantalla principal.", 12f, Style.muted).apply {
+        bgCard.addView(Style.text(this, getString(R.string.strip_background_note), 12f, Style.muted).apply {
             setPadding(Style.dp(this@ThemesActivity, 14), 0, Style.dp(this@ThemesActivity, 14), Style.dp(this@ThemesActivity, 14))
         })
         content.addView(bgCard, LinearLayout.LayoutParams(-1, -2))
-        section("Color de fondo de la franja")
+        section(getString(R.string.section_strip_background_color))
         val backgrounds = choiceGroup()
         backgroundColors.forEachIndexed { index, color ->
             val preview = GradientDrawable().apply {
@@ -88,7 +88,7 @@ class ThemesActivity : Activity() {
                 setStroke(dp(1), 0xff606466.toInt())
             }
             val hex = String.format("#%06x", color and 0xffffff)
-            backgrounds.addView(choice("Color $index · $hex", preview, color == prefs.transparentBg, 16f) {
+            backgrounds.addView(choice(getString(R.string.theme_color_option, index, hex), preview, color == prefs.transparentBg, 16f) {
                 prefs.transparentBg = color
                 ShadeService.instance?.rebuild()
                 Events.changed()

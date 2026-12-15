@@ -20,7 +20,7 @@ class MediaCardModel(private val c: Context, val controller: MediaController?, v
     private val metadata=controller?.metadata
     private val playback=controller?.playbackState
     val playing=playback?.state in listOf(PlaybackState.STATE_PLAYING,PlaybackState.STATE_BUFFERING,PlaybackState.STATE_CONNECTING)
-    val appName=try { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(packageName,0)).toString() } catch (_: Exception) { "Reproductor" }
+    val appName=try { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(packageName,0)).toString() } catch (_: Exception) { c.getString(R.string.media_player) }
     val artist=metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() }
         ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST)?.takeIf { it.isNotBlank() }
         ?: notification?.notification?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.takeIf { it.isNotBlank() }
@@ -77,7 +77,7 @@ class MediaCardModel(private val c: Context, val controller: MediaController?, v
                 return true
             }
             return Launch.pending(c,action(command)?.actionIntent)
-        } catch (_: RuntimeException) { Style.toast(c,"El reproductor ya no permite esta acción"); return false }
+        } catch (_: RuntimeException) { Style.toast(c,c.getString(R.string.media_action_failed)); return false }
     }
     fun open(): Boolean {
         val pending=notification?.notification?.contentIntent ?: controller?.sessionActivity
@@ -85,7 +85,7 @@ class MediaCardModel(private val c: Context, val controller: MediaController?, v
         val launch=c.packageManager.getLaunchIntentForPackage(packageName)
         if(launch!=null) try { c.startActivity(launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); return true }
         catch (_: RuntimeException) { }
-        Style.toast(c,"El reproductor no publica una acción para abrir su pantalla"); return false
+        Style.toast(c,c.getString(R.string.media_open_unavailable)); return false
     }
     fun matches(note: StatusBarNotification): Boolean {
         val token=MediaSessions.token(note.notification)

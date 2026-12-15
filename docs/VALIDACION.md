@@ -1,6 +1,14 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.26.apk`, versión 1.0.26, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.27.apk`, versión 1.0.27, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.27
+
+- Localización completa de la interfaz: las 213 cadenas de la UI en español se extraen a `res/values/strings.xml` (español, base) y se añade `res/values-en/strings.xml` (inglés, 212 entradas; `app_name` es la marca y queda `translatable="false"`). Las claves se verificaron con paridad de claves y de especificadores de formato entre ambos idiomas.
+- Kotlin actualizado a `getString`/`getQuantityString`: `MainActivity`, `IconsActivity`, `ThemesActivity`, `ShizukuActivity`, `PanelView`, `StatusStrip`, `MediaCardView`, `MediaCardModel`, `NotificationGroupView`, `InlineReplyView`, `SwipeNotificationLayout`, `Core` (avisos de `Launch`) y `ShadeService` (canal, notificación en primer plano y avisos). `ShizukuAccess.status` pasa a `var` con `private set` y se resuelve tras `initialize()` con el contexto guardado, localizando sus 14 estados.
+- Manifiesto: las etiquetas de `NotificationBridge` y `PanelAccessibilityService` pasan a `@string/bridge_label` y `@string/panel_accessibility_label`.
+- Los recuentos de notificaciones y el porcentaje de batería usan `<plurals>` (cantidades `one`/`other` en ambos idiomas), resolviendo los avisos `PluralsCandidate`. El nuevo formato `icon_row_label` resuelve el `SetTextI18n` de las filas de `IconsActivity`; los siete avisos `SetTextI18n` de la release anterior quedan resueltos.
+- Verificado en el Xiaomi Mi 9T con Android 16 (SDK 36): build debug/androidTest instaladas con `adb install -r`. Suite de instrumentación: **92 comprobaciones aprobadas** en español (idioma del sistema es-ES) y también en inglés aplicando el idioma por aplicación con `cmd locale set-app-locales dev.retro.xperiashade --locales en-US` (MIUI no admite `cmd locale set`). Comprobado visualmente en inglés `MainActivity` (cabecera, permisos, cortina, franja y pie «Version 1.0.27»), `IconsActivity` (formato de fila nuevo y tarjeta «Battery options»), `ThemesActivity` y `ShizukuActivity` (estado «Shizuku connected. Transparency available without Python.»). Al retirar el override la interfaz vuelve al español sin cambios. Build debug/androidTest/release y Lint completados: 0 errores y 21 avisos (los 7 `SetTextI18n` de 1.0.26 desaparecen; los 21 restantes son de tipos preexistentes).
 
 ## Actualización 1.0.26
 

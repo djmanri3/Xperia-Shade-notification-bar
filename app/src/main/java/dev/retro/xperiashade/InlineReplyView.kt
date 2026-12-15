@@ -31,7 +31,7 @@ class InlineReplyView(c: Context, private val action: Notification.Action) : Lin
         orientation=VERTICAL
         inputs.forEach { input ->
             val editor=EditText(c).apply {
-                hint=input.label ?: "Respuesta"; setTextColor(Color.WHITE); setHintTextColor(0xffcccccc.toInt())
+                hint=input.label ?: c.getString(R.string.reply_hint); setTextColor(Color.WHITE); setHintTextColor(0xffcccccc.toInt())
                 maxLines=5; minLines=1; typeface=Style.font(c,"Regular")
                 inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 if(!input.allowFreeFormInput) { isFocusable=false; isCursorVisible=false; keyListener=null }
@@ -39,7 +39,7 @@ class InlineReplyView(c: Context, private val action: Notification.Action) : Lin
             editors[input.resultKey]=editor; addView(editor)
             input.choices?.forEach { choice -> addView(Style.actionButton(c,choice.toString()) { editor.setText(choice) }) }
         }
-        addView(Style.actionButton(c,"Enviar") {
+        addView(Style.actionButton(c,c.getString(R.string.action_send)) {
             val values=editors.mapValues { it.value.text.toString() }
             if(values.values.all { it.isBlank() }) return@actionButton
             if(Launch.pending(c,action.actionIntent,NotificationReply.intent(inputs,values))) {
@@ -47,11 +47,11 @@ class InlineReplyView(c: Context, private val action: Notification.Action) : Lin
                 editors.values.forEach { it.setText(""); it.clearFocus() }
                 visibility=GONE
                 (rootView as? android.view.ViewGroup)?.requestFocus()
-                Style.toast(c,"Respuesta enviada a la aplicación")
+                Style.toast(c,c.getString(R.string.reply_sent))
                 Events.changed()
             }
         })
-        addView(Style.actionButton(c,"Cancelar") {
+        addView(Style.actionButton(c,c.getString(R.string.action_cancel)) {
             c.getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(windowToken,0)
             editors.values.forEach { it.clearFocus() }; visibility=GONE; rootView.requestFocus(); Events.changed()
         })

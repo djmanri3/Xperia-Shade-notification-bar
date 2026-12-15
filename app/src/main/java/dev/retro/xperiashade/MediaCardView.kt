@@ -14,30 +14,30 @@ import kotlin.math.*
 class MediaCardView(c: Context, model: MediaCardModel?, private val close: () -> Unit) : LinearLayout(c) {
     init {
         orientation=VERTICAL; setBackgroundColor(Color.BLACK)
-        contentDescription="Reproductor multimedia. ${model?.artist ?: "Artista de ejemplo"}. ${model?.title ?: "Canción de ejemplo"}"
+        contentDescription=c.getString(R.string.media_card_desc,model?.artist ?: c.getString(R.string.media_artist_fallback),model?.title ?: c.getString(R.string.media_title_fallback))
         val header=LinearLayout(c).apply { gravity=Gravity.CENTER_VERTICAL; isFocusable=true }
         val cover=ImageView(c).apply {
             scaleType=ImageView.ScaleType.CENTER_CROP
             val art=model?.cover()
             if(art!=null) setImageDrawable(art)
             else { setImageResource(android.R.drawable.ic_media_play); scaleType=ImageView.ScaleType.CENTER_INSIDE; setBackgroundColor(0xff202020.toInt()) }
-            contentDescription="Carátula del álbum"
+            contentDescription=c.getString(R.string.media_cover_desc)
             importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         header.addView(cover,LayoutParams(Style.dp(c,64),Style.dp(c,64)))
         val text=LinearLayout(c).apply { orientation=VERTICAL; gravity=Gravity.CENTER_VERTICAL; setPadding(Style.dp(c,8),0,Style.dp(c,8),0) }
-        text.addView(Style.text(c,model?.artist ?: "Artista · Ejemplo",20f).apply {
+        text.addView(Style.text(c,model?.artist ?: c.getString(R.string.media_artist_display),20f).apply {
             typeface=Style.font(c,"Bold"); maxLines=1; ellipsize=TextUtils.TruncateAt.END
         })
-        text.addView(Style.text(c,model?.title ?: "Canción de ejemplo",16f).apply { maxLines=1; ellipsize=TextUtils.TruncateAt.END })
+        text.addView(Style.text(c,model?.title ?: c.getString(R.string.media_title_fallback),16f).apply { maxLines=1; ellipsize=TextUtils.TruncateAt.END })
         header.addView(text,LayoutParams(0,-1,1f))
         header.addView(ImageView(c).apply {
             val badge=model?.badge()
             if(badge!=null) setImageDrawable(badge) else setImageResource(android.R.drawable.ic_media_play)
             scaleType=ImageView.ScaleType.FIT_CENTER
-            contentDescription=model?.appName ?: "Ejemplo"
+            contentDescription=model?.appName ?: c.getString(R.string.media_example)
         },LayoutParams(Style.dp(c,24),Style.dp(c,24)).apply { marginEnd=Style.dp(c,12) })
-        header.contentDescription="Abrir ${model?.appName ?: "reproductor"}. ${model?.artist.orEmpty()}. ${model?.title.orEmpty()}"
+        header.contentDescription=c.getString(R.string.media_open_desc,model?.appName ?: c.getString(R.string.media_player_lower),model?.artist.orEmpty(),model?.title.orEmpty())
         if(model!=null) header.setOnClickListener { if(model.open()) close() }
         addView(header,LayoutParams(-1,Style.dp(c,64)))
         val controls=LinearLayout(c).apply { gravity=Gravity.CENTER_VERTICAL }
@@ -45,12 +45,12 @@ class MediaCardView(c: Context, model: MediaCardModel?, private val close: () ->
             val control=MediaControlButton(c,command).apply {
                 playing=model?.playing==true; favorite=model?.favorite==true
                 isEnabled=model?.supported(command)==true; alpha=if(isEnabled) 1f else .35f
-                contentDescription=when(command) {
-                    MediaCommand.PREVIOUS -> "Pista anterior"
-                    MediaCommand.PLAY_PAUSE -> if(playing) "Pausar" else "Reproducir"
-                    MediaCommand.NEXT -> "Pista siguiente"
-                    MediaCommand.FAVORITE -> if(favorite) "Quitar de favoritos" else "Marcar como favorito"
-                } + if(!isEnabled) ". No disponible en este reproductor" else ""
+                contentDescription=c.getString(when(command) {
+                    MediaCommand.PREVIOUS -> R.string.media_prev_desc
+                    MediaCommand.PLAY_PAUSE -> if(playing) R.string.media_pause_desc else R.string.media_play_desc
+                    MediaCommand.NEXT -> R.string.media_next_desc
+                    MediaCommand.FAVORITE -> if(favorite) R.string.media_unfavorite_desc else R.string.media_favorite_desc
+                }) + if(!isEnabled) c.getString(R.string.media_unavailable_suffix) else ""
                 setOnClickListener { model?.execute(command) }
             }
             controls.addView(control,if(weighted) LayoutParams(0,Style.dp(c,64),1f) else LayoutParams(Style.dp(c,64),Style.dp(c,64)))

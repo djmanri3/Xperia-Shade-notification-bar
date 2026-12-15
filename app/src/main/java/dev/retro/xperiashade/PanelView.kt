@@ -101,7 +101,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         header.addView(clock,LayoutParams(-2,-2))
         header.addView(date,LayoutParams(0,-2,1f).apply { marginStart=Style.dp(c,8) })
         dismissAll=Style.button(c,"≡") { NotificationBridge.instance?.dismissAll() }.apply {
-            contentDescription="Descartar todas las notificaciones que se pueden borrar"
+            contentDescription=context.getString(R.string.dismiss_all_desc)
             minWidth=0; minimumWidth=0; setPadding(0,0,0,0); textSize=26f
             setBackgroundColor(Color.TRANSPARENT)
         }
@@ -112,7 +112,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         brightness.addView(GlyphView(c,Tile.BRIGHTNESS).apply { lit=true; this.accent=this@PanelView.accent },LayoutParams(Style.dp(c,24),Style.dp(c,24)))
         val slider=SeekBar(c).apply {
             max=245; progress=Settings.System.getInt(c.contentResolver,Settings.System.SCREEN_BRIGHTNESS,128).coerceIn(10,255)-10
-            contentDescription="Brillo de pantalla"
+            contentDescription=c.getString(R.string.brightness_desc)
             setOnSeekBarChangeListener(object: SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) { if(user && Settings.System.canWrite(c)) QuickSettings.brightness(c,p+10) }
                 override fun onStartTrackingTouch(s: SeekBar?) { if(!Settings.System.canWrite(c)) QuickSettings.brightness(c,progress+10) }
@@ -125,7 +125,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
                 val mode=Settings.System.getInt(c.contentResolver,Settings.System.SCREEN_BRIGHTNESS_MODE,0)
                 Settings.System.putInt(c.contentResolver,Settings.System.SCREEN_BRIGHTNESS_MODE,1-mode); Events.changed()
             } else QuickSettings.brightness(c,128)
-        }.apply { contentDescription="Alternar brillo automático" }
+        }.apply { contentDescription=c.getString(R.string.auto_brightness_desc) }
         brightness.addView(auto,LayoutParams(Style.dp(c,48),Style.dp(c,48)))
         brightness.visibility=if(prefs.brightness) View.VISIBLE else View.GONE
         addView(brightness,LayoutParams(-1,-2))
@@ -136,7 +136,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             val carrier=try { c.getSystemService(android.telephony.TelephonyManager::class.java)?.networkOperatorName.orEmpty() } catch (_: Exception) { "" }
             if(carrier.isNotBlank()) addView(Style.text(c,carrier,12f,Style.muted).apply { gravity=Gravity.CENTER },LayoutParams(-1,Style.dp(c,24)))
         }
-        val grip=object: FrameLayout(c) { override fun performClick(): Boolean { super.performClick(); return true } }.apply { setBackgroundColor(0xe8000000.toInt()); contentDescription="Cerrar panel"; isFocusable=true }
+        val grip=object: FrameLayout(c) { override fun performClick(): Boolean { super.performClick(); return true } }.apply { setBackgroundColor(0xe8000000.toInt()); contentDescription=c.getString(R.string.close_panel_desc); isFocusable=true }
         grip.addView(object: View(c) {
             val p=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=0xff858585.toInt(); strokeWidth=resources.displayMetrics.density }
             override fun onDraw(canvas: Canvas) {
@@ -236,8 +236,8 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             pair.first.lit=active
             pair.second.setTextColor(if(active) accent else if(tile==Tile.SETTINGS) Color.WHITE else Style.muted)
             if(tile==Tile.SETTINGS) pair.first.accent=Color.WHITE.also { pair.first.lit=true }
-            val state=if(tile==Tile.HOTSPOT) "Abrir ajustes de conexión compartida" else if(active) "Activado" else "Desactivado o no disponible"
-            (pair.first.parent as View).contentDescription="${tile.label}. $state"
+            val state=if(tile==Tile.HOTSPOT) context.getString(R.string.tile_hotspot_state) else if(active) context.getString(R.string.tile_state_on) else context.getString(R.string.tile_state_off)
+            (pair.first.parent as View).contentDescription=context.getString(R.string.tile_desc,tile.label,state)
         }
     }
     private fun renderNotifications() {
@@ -249,18 +249,18 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         openDetails.retainAll(Notifications.visible().map { it.key }.toSet())
         val scrollY=(list.parent as? ScrollView)?.scrollY ?: 0
         list.removeAllViews()
-        if(lock.isKeyguardLocked && !preview) { empty("Desbloquea el dispositivo para ver las notificaciones"); return }
+        if(lock.isKeyguardLocked && !preview) { empty(context.getString(R.string.empty_locked)); return }
         if(preview) {
             list.addView(MediaCardView(context,null,close))
             val note=LinearLayout(context).apply {
                 orientation=VERTICAL; setPadding(Style.dp(context,18),Style.dp(context,12),Style.dp(context,18),Style.dp(context,12)); setBackgroundColor(Color.BLACK)
             }
-            note.addView(Style.text(context,"Xperia Shade · Vista de ejemplo",18f).apply { typeface=Style.font(context,"Bold") })
-            note.addView(Style.text(context,"Así se mostrarán tus notificaciones reales",14f))
-            list.addView(note); empty("Vista previa · no contiene notificaciones del sistema")
+            note.addView(Style.text(context,context.getString(R.string.preview_title),18f).apply { typeface=Style.font(context,"Bold") })
+            note.addView(Style.text(context,context.getString(R.string.preview_note),14f))
+            list.addView(note); empty(context.getString(R.string.preview_empty))
         } else if(!Notifications.connected) {
-            empty("Activa el acceso a notificaciones para verlas aquí")
-            list.addView(Style.actionButton(context,"Permitir acceso a notificaciones") { Launch.settings(context,Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) })
+            empty(context.getString(R.string.need_notifications))
+            list.addView(Style.actionButton(context,context.getString(R.string.grant_notifications)) { Launch.settings(context,Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) })
         } else {
             val media=MediaSessions.current(context)
             if(media!=null) list.addView(MediaCardView(context,media,close))
@@ -272,7 +272,7 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
                     { expanded -> if(expanded) expandedGroups.add(group.key) else expandedGroups.remove(group.key) },
                     { notification(it) }))
             }
-            if(list.childCount==0) empty("No hay notificaciones")
+            if(list.childCount==0) empty(context.getString(R.string.empty_notifications))
         }
         dismissAll.visibility=if(!preview && Notifications.visible().any { it.isClearable }) View.VISIBLE else View.GONE
         if(scrollY>0) (list.parent as? ScrollView)?.post { (list.parent as? ScrollView)?.scrollTo(0,scrollY) }
@@ -316,11 +316,11 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         val actions=n.actions.orEmpty()
         val replies=actions.filter { NotificationReply.inputs(it).isNotEmpty() }.associateWith { InlineReplyView(c,it).apply { visibility=View.GONE } }
         replies.forEach { (action,editor) ->
-            row.addView(Style.actionButton(c,if(replies.size==1) "Responder" else action.title?.toString() ?: "Responder") { editor.open() })
+            row.addView(Style.actionButton(c,if(replies.size==1) c.getString(R.string.reply) else action.title?.toString() ?: c.getString(R.string.reply)) { editor.open() })
             row.addView(editor)
         }
         if(actions.isNotEmpty() || sbn.isClearable) {
-            val expand=Style.button(c,"⋯").apply { contentDescription="Acciones y detalles de $title"; setBackgroundColor(Color.TRANSPARENT); minimumHeight=0; minHeight=0; setPadding(0,0,0,0) }
+            val expand=Style.button(c,"⋯").apply { contentDescription=c.getString(R.string.expand_desc,title); setBackgroundColor(Color.TRANSPARENT); minimumHeight=0; minHeight=0; setPadding(0,0,0,0) }
             main.addView(expand,LayoutParams(Style.dp(c,48),Style.dp(c,48)))
             detail=LinearLayout(c).apply { orientation=VERTICAL; visibility=View.GONE; setPadding(Style.dp(c,14),0,Style.dp(c,8),Style.dp(c,4)) }
             if(sbn.key in openDetails) detail.visibility=View.VISIBLE
@@ -329,14 +329,14 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             val actionLine=LinearLayout(c).apply { orientation=HORIZONTAL }
             for(action in actions) {
                 val editor=replies[action]
-                val button=Style.actionButton(c,action.title?.toString() ?: "Acción") {
+                val button=Style.actionButton(c,action.title?.toString() ?: c.getString(R.string.action_fallback)) {
                     if(editor!=null) editor.open()
                     else if(Launch.pending(c,action.actionIntent)) close()
                 }
                 actionLine.addView(button,LayoutParams(-2,-2).apply { marginEnd=Style.dp(c,8) })
             }
             detail.addView(HorizontalScrollView(c).apply { addView(actionLine) })
-            if(sbn.isClearable) detail.addView(Style.dismissButton(c,"Descartar") { NotificationBridge.instance?.dismiss(sbn) })
+            if(sbn.isClearable) detail.addView(Style.dismissButton(c,c.getString(R.string.dismiss)) { NotificationBridge.instance?.dismiss(sbn) })
             row.addView(detail)
             expand.setOnClickListener { toggleDetail() }
         }
