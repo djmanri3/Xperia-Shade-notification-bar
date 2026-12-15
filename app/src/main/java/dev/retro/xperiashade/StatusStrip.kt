@@ -74,7 +74,8 @@ class StatusStrip(c: Context, private val showIndicators: Boolean = true) : View
         ringerMode=context.getSystemService(AudioManager::class.java).ringerMode
         gpsEnabled=try { context.getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER) } catch (_: Exception) { false }
         batterySaver=context.getSystemService(PowerManager::class.java).isPowerSaveMode
-        icons=Notifications.visible().take(5).mapNotNull { n ->
+        // One icon per app: repeated notifications from the same package share a single slot.
+        icons=Notifications.distinctApps().take(5).mapNotNull { n ->
             try { n.notification.smallIcon?.loadDrawable(context)?.mutate()?.apply { setTint(Color.WHITE) } } catch (_: Exception) { null }
         }
         val b = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))

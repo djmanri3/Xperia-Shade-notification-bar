@@ -61,7 +61,7 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
    Accidentally using @TargetApi can lead to crashes since there is no check
    that other calls to this method actually check that the call is safe.)
 
-/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/StatusStrip.kt:116: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+/home/manri/github/Xperia-Shade-notification-bar/app/src/main/java/dev/retro/xperiashade/StatusStrip.kt:117: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
         val prefs=Prefs(context)
                   ~~~~~~~~~~~~~~
 

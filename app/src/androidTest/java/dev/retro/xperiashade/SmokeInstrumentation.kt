@@ -190,15 +190,21 @@ class SmokeInstrumentation : Instrumentation() {
                 val old=Notifications.entries.toMap()
                 try {
                     Notifications.entries.clear()
-                    fun note(id: Int, time: Long, flags: Int=0): StatusBarNotification {
+                    fun note(id: Int, time: Long, flags: Int=0, pkg: String=c.packageName): StatusBarNotification {
                         val n=Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle("Test").build().apply { this.flags=flags }
-                        return StatusBarNotification(c.packageName,c.packageName,id,null,android.os.Process.myUid(),0,0,n,android.os.Process.myUserHandle(),time)
+                        return StatusBarNotification(pkg,pkg,id,null,android.os.Process.myUid(),0,0,n,android.os.Process.myUserHandle(),time)
                     }
                     val one=note(1,100); val two=note(2,200); val summary=note(3,300,Notification.FLAG_GROUP_SUMMARY); val own=note(ShadeService.NOTIFICATION_ID,400)
                     listOf(one,two,summary,own).forEach { Notifications.entries[it.key]=it }
                     check(Notifications.visible().map { it.id }==listOf(2,1)); count++
                     Notifications.entries.remove(two.key); check(Notifications.visible().size==1); count++
                     check(!Notifications.visible().any { it.notification.flags and Notification.FLAG_GROUP_SUMMARY!=0 }); count++
+                    // The strip shows one icon per app, even with several notifications from the same package.
+                    val dupA=note(6,500,pkg="com.dup.a"); val dupB=note(7,600,pkg="com.dup.a"); val dupOther=note(8,700,pkg="com.dup.b")
+                    listOf(dupA,dupB,dupOther).forEach { Notifications.entries[it.key]=it }
+                    check(Notifications.visible().size==4); count++
+                    check(Notifications.distinctApps().map { it.id }==listOf(8,7,1)) { "The status bar must show one icon per app" }; count++
+                    listOf(dupA,dupB,dupOther).forEach { Notifications.entries.remove(it.key) }
                     val sortingSession=MediaSession(c,"XperiaShadeSortingTest")
                     try {
                         val media=Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle("Media")

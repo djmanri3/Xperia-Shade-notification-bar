@@ -151,6 +151,8 @@ object Notifications {
         !(it.packageName == "dev.retro.xperiashade" && it.id == ShadeService.NOTIFICATION_ID) &&
             it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
     }.sortedWith(compareByDescending<StatusBarNotification> { MediaSessions.isMedia(it.notification) }.thenByDescending { it.postTime })
+    /** Status bar icons: one entry per app, the first notification of each package in display order. */
+    fun distinctApps(): List<StatusBarNotification> = visible().distinctBy { it.packageName }
 }
 
 object Launch {

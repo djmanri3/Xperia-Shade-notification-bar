@@ -1,6 +1,12 @@
 # Validación de la entrega
 
-15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.22.apk`, versión 1.0.22, paquete `dev.retro.xperiashade`.
+15 de diciembre de 2026. APK actual `dist/XperiaShade-1.0.23.apk`, versión 1.0.23, paquete `dev.retro.xperiashade`.
+
+## Actualización 1.0.23
+
+- La franja de estado muestra **un icono por aplicación**: cuando hay varias notificaciones del mismo paquete, su icono aparece una sola vez — la más reciente ocupa la plaza — y las plazas restantes pasan a las siguientes apps. Antes, dos avisos de la misma app podían ocupar dos plazas con el mismo icono. El cambio es `Notifications.distinctApps()` en `Core.kt` (`visible().distinctBy { it.packageName }`, sobre la lista ya ordenada multimedia-primero y luego por `postTime`), usado por `StatusStrip.refresh()` con `take(5)`; el panel ya agrupaba por app y no cambia.
+- La suite de dispositivo añade el caso: dos notificaciones del mismo paquete (`com.dup.a`, ids 6 y 7) más una de otro (`com.dup.b`, id 8), comprobando que `visible()` mantiene 4 entradas (los resúmenes de grupo y la notificación propia siguen excluidos) y que `distinctApps()` devuelve `[8, 7, 1]` — una plaza por app, la más reciente primero.
+- Verificado en el Samsung SM-F971B con Android 17 (densidad forzada a 360): publicadas 8 notificaciones sintéticas del mismo paquete (`com.android.shell`, id 2020 con etiquetas distintas, todas las más recientes), la franja dibuja 5 iconos distintos — cuentas de píxeles blancos 189/701/1267/915/823 por plaza, IoU máximo entre plazas 0,539 y sin parejas idénticas; sin deduplicación las cinco plazas serían el mismo icono del shell. Franja dibujada (93 % de píxeles oscuros en la banda superior) tras reinstalar la build release con `adb install -r` y reactivar la barra. **88 comprobaciones aprobadas** en la suite de dispositivo (las 86 anteriores más 2 nuevas de deduplicación). Build debug/androidTest/release y Lint completados, sin errores de Lint (0 errores, 25 avisos; el único cambio es el desplazamiento de línea de un aviso `DrawAllocation` ya existente).
 
 ## Actualización 1.0.22
 
