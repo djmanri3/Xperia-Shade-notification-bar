@@ -37,6 +37,7 @@
     <string name="perm_write_settings">Modify brightness and rotation</string>
     <string name="perm_bluetooth">Bluetooth status</string>
     <string name="perm_post_notifications">Active bar notice</string>
+    <string name="perm_photos">Chat photos</string>
     <string name="perm_accessibility">Accessibility · overlay original bar</string>
     <string name="explain_accessibility_title">Bar over the original</string>
     <string name="explain_accessibility_message">Lets Xperia Shade draw the bar and the curtain over the native bar through an accessibility overlay. It also enables the accessibility shortcut. It does not read the screen, press controls or change permissions. You can turn it off in Settings whenever you want.</string>
@@ -148,6 +149,7 @@
     <string name="shizuku_status_start_failed">Could not start the service. Check the authorization in Shizuku.</string>
 
     <!-- Panel -->
+    <string name="dismiss_all">Clear</string>
     <string name="dismiss_all_desc">Dismiss all dismissible notifications</string>
     <string name="brightness_desc">Screen brightness</string>
     <string name="auto_brightness_desc">Toggle auto brightness</string>

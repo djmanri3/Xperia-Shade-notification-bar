@@ -38,6 +38,7 @@
     <string name="perm_write_settings">Modificar brillo y rotación</string>
     <string name="perm_bluetooth">Estado de Bluetooth</string>
     <string name="perm_post_notifications">Aviso de barra activa</string>
+    <string name="perm_photos">Fotos de chats</string>
     <string name="perm_accessibility">Accesibilidad · superponer barra original</string>
     <string name="explain_accessibility_title">Barra sobre la original</string>
     <string name="explain_accessibility_message">Permite dibujar la barra Xperia y la cortina por encima de la barra nativa mediante una superposición de accesibilidad. También habilita el atajo de accesibilidad. No lee la pantalla, no pulsa controles ni cambia permisos. Puedes desactivarlo en Ajustes cuando quieras.</string>
@@ -149,6 +150,7 @@
     <string name="shizuku_status_start_failed">No se pudo iniciar el servicio. Revisa la autorización en Shizuku.</string>
 
     <!-- Panel -->
+    <string name="dismiss_all">Borrar</string>
     <string name="dismiss_all_desc">Descartar todas las notificaciones que se pueden borrar</string>
     <string name="brightness_desc">Brillo de pantalla</string>
     <string name="auto_brightness_desc">Alternar brillo automático</string>

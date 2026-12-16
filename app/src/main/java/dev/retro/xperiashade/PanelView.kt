@@ -100,12 +100,12 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
         clock.setTextColor(accent)
         header.addView(clock,LayoutParams(-2,-2))
         header.addView(date,LayoutParams(0,-2,1f).apply { marginStart=Style.dp(c,8) })
-        dismissAll=Style.button(c,"≡") { NotificationBridge.instance?.dismissAll() }.apply {
+        dismissAll=Style.button(c,context.getString(R.string.dismiss_all)) { NotificationBridge.instance?.dismissAll() }.apply {
             contentDescription=context.getString(R.string.dismiss_all_desc)
-            minWidth=0; minimumWidth=0; setPadding(0,0,0,0); textSize=26f
+            minWidth=0; minimumWidth=0; setPadding(Style.dp(c,10),0,Style.dp(c,10),0); textSize=14f
             setBackgroundColor(Color.TRANSPARENT)
         }
-        header.addView(dismissAll,LayoutParams(Style.dp(c,48),Style.dp(c,48)))
+        header.addView(dismissAll,LayoutParams(-2,Style.dp(c,48)))
         addView(header,LayoutParams(-1,Style.dp(c,54)))
         brightness.setPadding(Style.dp(c,12),0,Style.dp(c,12),0)
         brightness.setBackgroundColor(0xff252729.toInt())
@@ -329,6 +329,18 @@ class PanelView(c: Context, private val close: () -> Unit, private val preview: 
             main.addView(expand,LayoutParams(Style.dp(c,48),Style.dp(c,48)))
             detail=LinearLayout(c).apply { orientation=VERTICAL; visibility=View.GONE; setPadding(Style.dp(c,14),0,Style.dp(c,8),Style.dp(c,4)) }
             if(sbn.key in openDetails) detail.visibility=View.VISIBLE
+            // Chat photos arrive either embedded in the notification's extras or, as
+            // WhatsApp does, referenced by a locked content URI; for those fall back
+            // to the photo the app saved into shared storage (MediaStore), located
+            // by package and post time. Render the best available image on top.
+            BigPicture.chatPhoto(n,c,sbn.packageName,sbn.postTime)?.let { photo->
+                val image=ImageView(c).apply {
+                    setImageDrawable(photo); scaleType=ImageView.ScaleType.FIT_CENTER
+                    adjustViewBounds=true; maxHeight=Style.dp(c,180)
+                    contentDescription=n.extras.getCharSequence(Notification.EXTRA_PICTURE_CONTENT_DESCRIPTION)?.toString()
+                }
+                detail.addView(image,LayoutParams(-1,-2).apply { topMargin=Style.dp(c,4); bottomMargin=Style.dp(c,8) })
+            }
             val full=n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.take(8000)
             if(!full.isNullOrBlank()) detail.addView(Style.text(c,full,14f))
             // Chat apps hide the rest of the conversation; show the full history here.

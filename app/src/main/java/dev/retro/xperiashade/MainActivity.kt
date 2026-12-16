@@ -93,6 +93,10 @@ class MainActivity : Activity() {
         permissionRow(permissions,getString(R.string.perm_write_settings),Settings.System.canWrite(this),false) { Launch.settings(this,Settings.ACTION_MANAGE_WRITE_SETTINGS,Uri.parse("package:$packageName")) }
         permissionRow(permissions,getString(R.string.perm_bluetooth),checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED,false) { requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT),3) }
         if(Build.VERSION.SDK_INT>=33) permissionRow(permissions,getString(R.string.perm_post_notifications),checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED,false) { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),4) }
+        // Chat photos arrive referenced by a locked URI; the photo itself is read from
+        // shared storage (MediaStore), which needs media access on this Android version.
+        if(Build.VERSION.SDK_INT>=33) permissionRow(permissions,getString(R.string.perm_photos),checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES)==PackageManager.PERMISSION_GRANTED,false) { requestPermissions(arrayOf(Manifest.permission.READ_MEDIA_IMAGES),5) }
+        else permissionRow(permissions,getString(R.string.perm_photos),checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)==PackageManager.PERMISSION_GRANTED,false) { requestPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE),5) }
         permissionRow(permissions,getString(R.string.perm_accessibility),PanelAccessibilityService.instance!=null,true) {
             explain(getString(R.string.explain_accessibility_title),getString(R.string.explain_accessibility_message)) { Launch.settings(this,Settings.ACTION_ACCESSIBILITY_SETTINGS) }
         }

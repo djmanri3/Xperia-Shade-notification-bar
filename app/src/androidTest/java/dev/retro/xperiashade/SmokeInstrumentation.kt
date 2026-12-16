@@ -96,10 +96,51 @@ class SmokeInstrumentation : Instrumentation() {
                     parsed.map { it.sender }==listOf("Juan","Ana","Juan") &&
                     parsed.last().time==3000L) { "Conversation history was not parsed: $parsed" }; count++
                 check(Conversations.messages(Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).build()).isEmpty()); count++
+                // Chat photos arrive through BigPictureStyle, which the listener only sees as
+                // serialized extras; all three carriers (bitmap, Icon, bigLargeIcon) must resolve.
+                val photoBitmap=Bitmap.createBitmap(60,40,Bitmap.Config.ARGB_8888)
+                fun photoNote(style: Notification.BigPictureStyle)=Notification.Builder(c,"test")
+                    .setSmallIcon(R.drawable.ic_shade).setContentTitle("Foto").setStyle(style).build()
+                check(BigPicture.photo(photoNote(Notification.BigPictureStyle().bigPicture(photoBitmap)),c)!=null) {
+                    "BigPictureStyle bitmap photo was not extracted" }; count++
+                check(BigPicture.photo(photoNote(Notification.BigPictureStyle().bigPicture(android.graphics.drawable.Icon.createWithBitmap(photoBitmap))),c)!=null) {
+                    "BigPictureStyle icon photo was not extracted" }; count++
+                check(BigPicture.photo(photoNote(Notification.BigPictureStyle().bigLargeIcon(photoBitmap)),c)!=null) {
+                    "BigPictureStyle bigLargeIcon was not extracted" }; count++
+                check(BigPicture.photo(Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).build(),c)==null); count++
+                // WhatsApp references photos by content URI inside the messages instead of
+                // embedding them; with the URI unreadable and no matching shared media,
+                // the chat must not fall back to the avatar (that was the old behavior).
+                val photoChat=Notification.Builder(c,"test").setSmallIcon(R.drawable.ic_shade).setContentTitle("Foto")
+                    .setLargeIcon(android.graphics.drawable.Icon.createWithBitmap(photoBitmap))
+                    .setStyle(Notification.MessagingStyle(juan).addMessage("x",1000,juan)).build()
+                photoChat.extras.putParcelableArray(Notification.EXTRA_MESSAGES,arrayOf(Bundle().apply {
+                    putCharSequence("text","📷 Foto"); putString("uri","content://nothing/photo.jpg")
+                    putString("type","image/jpeg"); putLong("time",1000L) }))
+                check(BigPicture.photo(photoChat,c)==null) { "Plain chat message must not yield an embedded photo" }; count++
+                check(BigPicture.chatPhoto(photoChat,c,"dev.retro.xperiashade.no.media")==null) {
+                    "Unreadable chat photo must not fall back to the avatar" }; count++
                 lateinit var chatRow: View
                 val panel=PanelView(c,{})
                 chatRow=panel.notification(StatusBarNotification(c.packageName,c.packageName,21,null,
                     android.os.Process.myUid(),0,0,chat,android.os.Process.myUserHandle(),3000L))
+                // The expanded detail must carry the attached photo next to the row icon.
+                val photoRow=panel.notification(StatusBarNotification(c.packageName,c.packageName,22,null,
+                    android.os.Process.myUid(),0,0,photoNote(Notification.BigPictureStyle().bigPicture(photoBitmap)),
+                    android.os.Process.myUserHandle(),4000L))
+                var photoImages=0
+                fun countPhotos(view: View) {
+                    if(view is android.widget.ImageView && view.drawable!=null) photoImages++
+                    if(view is android.view.ViewGroup) for(i in 0 until view.childCount) countPhotos(view.getChildAt(i))
+                }
+                countPhotos(photoRow)
+                check(photoImages>=2) { "Row detail must render the attached photo: images=$photoImages" }; count++
+                val thumbRow=panel.notification(StatusBarNotification(c.packageName,c.packageName,23,null,
+                    android.os.Process.myUid(),0,0,photoChat,android.os.Process.myUserHandle(),5000L))
+                val beforeThumbs=photoImages
+                countPhotos(thumbRow)
+                check(photoImages-beforeThumbs==1) {
+                    "Row detail must not render the avatar as the photo: images=${photoImages-beforeThumbs}" }; count++
                 val rendered=mutableListOf<String>()
                 fun collect(view: View) {
                     if(view is android.widget.TextView) rendered.add(view.text.toString())
@@ -510,7 +551,7 @@ class SmokeInstrumentation : Instrumentation() {
             check(opened!=null) { "PendingIntent did not open activity" }; count++
             onMain { opened?.finish() }
             onMain { if(!panelActivity.isFinishing) panelActivity.finish() }
-            report.putString("stream","PASS: $count checks (layouts, all glyphs, generation mapping, notification ordering/filtering, activities${if(access) ", live listener receipt, PendingIntent and dismissal" else "; live listener skipped: access not granted"}).\n")
+            report.putString("stream","PASS: $count checks (layouts, all glyphs, generation mapping, notification ordering/filtering, big picture photos, activities${if(access) ", live listener receipt, PendingIntent and dismissal" else "; live listener skipped: access not granted"}).\n")
             report.putInt("checks",count); finish(Activity.RESULT_OK,report)
         } catch(t: Throwable) {
             report.putString("stream","FAIL after $count checks: ${t.stackTraceToString()}"); finish(Activity.RESULT_CANCELED,report)
